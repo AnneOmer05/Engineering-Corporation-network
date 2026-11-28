@@ -10,21 +10,22 @@
 
 ```
 
-Interface              IP-Address      OK? Method Status                Protocol 
-GigabitEthernet0/0     unassigned      YES unset  up                    up 
-GigabitEthernet0/0.10  192.168.10.1    YES manual up                    up 
-GigabitEthernet0/0.20  192.168.20.1    YES manual up                    up 
-GigabitEthernet0/0.30  192.168.30.1    YES manual up                    up 
-GigabitEthernet0/0.50  192.168.50.1    YES manual up                    up 
-GigabitEthernet0/1     10.0.0.5        YES manual up                    up 
-GigabitEthernet0/2     unassigned      YES unset  administratively down down 
+Interface              IP-Address      OK? Method Status                Protocol
+GigabitEthernet0/0     unassigned      YES unset  up                    up
+GigabitEthernet0/0.10  192.168.10.1    YES manual up                    up
+GigabitEthernet0/0.20  192.168.20.1    YES manual up                    up
+GigabitEthernet0/0.30  192.168.30.1    YES manual up                    up
+GigabitEthernet0/0.50  192.168.50.1    YES manual up                    up
+GigabitEthernet0/1     10.0.0.5        YES manual up                    up
+GigabitEthernet0/2     unassigned      YES unset  administratively down down
 Vlan1                  unassigned      YES unset  administratively down down
 ```
 
 ### show ip route
 
 ```
-     10.0.0.0/8 is variably subnetted, 2 subnets, 2 masks
+     10.0.0.0/8 is variably subnetted, 3 subnets, 2 masks
+O       10.0.0.0/30 [110/2] via 10.0.0.6, 00:20:09, GigabitEthernet0/1
 C       10.0.0.4/30 is directly connected, GigabitEthernet0/1
 L       10.0.0.5/32 is directly connected, GigabitEthernet0/1
      192.168.10.0/24 is variably subnetted, 2 subnets, 2 masks
@@ -39,18 +40,35 @@ L       192.168.30.1/32 is directly connected, GigabitEthernet0/0.30
      192.168.50.0/24 is variably subnetted, 2 subnets, 2 masks
 C       192.168.50.0/24 is directly connected, GigabitEthernet0/0.50
 L       192.168.50.1/32 is directly connected, GigabitEthernet0/0.50
+O    192.168.60.0/24 [110/3] via 10.0.0.6, 00:20:09, GigabitEthernet0/1
+O    192.168.70.0/24 [110/3] via 10.0.0.6, 00:20:09, GigabitEthernet0/1
 ```
 
 ### show ip ospf neighbor
 
 ```
-[output]
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+203.0.113.2       1   FULL/DR         00:00:38    10.0.0.6        GigabitEthernet0/1
 ```
 
 ### show ip protocols
 
 ```
-[output]
+Routing Protocol is "ospf 1"
+  Outgoing update filter list for all interfaces is not set
+  Incoming update filter list for all interfaces is not set
+  Router ID 192.168.50.1
+  Number of areas in this router is 1. 1 normal 0 stub 0 nssa
+  Maximum path: 4
+  Routing for Networks:
+    192.168.0.0 0.0.63.255 area 0
+    10.0.0.4 0.0.0.3 area 0
+  Routing Information Sources:
+    Gateway         Distance      Last Update
+    192.168.50.1         110      00:11:18
+    192.168.70.1         110      00:09:04
+    203.0.113.2          110      00:09:04
+  Distance: (default is 110)
 ```
 
 ### show ip dhcp binding
@@ -79,37 +97,59 @@ L       192.168.50.1/32 is directly connected, GigabitEthernet0/0.50
 
 ```
 
-Interface              IP-Address      OK? Method Status                Protocol 
-GigabitEthernet0/0     10.0.0.6        YES manual up                    up 
-GigabitEthernet0/1     10.0.0.1        YES manual up                    up 
-GigabitEthernet0/2     203.0.113.2     YES manual up                    up 
+Interface              IP-Address      OK? Method Status                Protocol
+GigabitEthernet0/0     10.0.0.6        YES manual up                    up
+GigabitEthernet0/1     10.0.0.1        YES manual up                    up
+GigabitEthernet0/2     203.0.113.2     YES manual up                    up
 Vlan1                  unassigned      YES unset  administratively down down
 ```
 
 ### show ip route
 
 ```
-
      10.0.0.0/8 is variably subnetted, 4 subnets, 2 masks
 C       10.0.0.0/30 is directly connected, GigabitEthernet0/1
 L       10.0.0.1/32 is directly connected, GigabitEthernet0/1
 C       10.0.0.4/30 is directly connected, GigabitEthernet0/0
 L       10.0.0.6/32 is directly connected, GigabitEthernet0/0
+O    192.168.10.0/24 [110/2] via 10.0.0.5, 00:19:58, GigabitEthernet0/0
+O    192.168.20.0/24 [110/2] via 10.0.0.5, 00:19:58, GigabitEthernet0/0
+O    192.168.30.0/24 [110/2] via 10.0.0.5, 00:19:58, GigabitEthernet0/0
+O    192.168.50.0/24 [110/2] via 10.0.0.5, 00:19:58, GigabitEthernet0/0
+O    192.168.60.0/24 [110/2] via 10.0.0.2, 00:17:44, GigabitEthernet0/1
+O    192.168.70.0/24 [110/2] via 10.0.0.2, 00:17:44, GigabitEthernet0/1
      203.0.113.0/24 is variably subnetted, 2 subnets, 2 masks
 C       203.0.113.0/30 is directly connected, GigabitEthernet0/2
 L       203.0.113.2/32 is directly connected, GigabitEthernet0/2
+S*   0.0.0.0/0 [1/0] via 203.0.113.1
 ```
 
 ### show ip ospf neighbor
 
 ```
-[output]
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+192.168.50.1      1   FULL/BDR        00:00:30    10.0.0.5        GigabitEthernet0/0
+192.168.70.1      1   FULL/BDR        00:00:37    10.0.0.2        GigabitEthernet0/1
 ```
 
 ### show ip protocols
 
 ```
-[output]
+Routing Protocol is "ospf 1"
+  Outgoing update filter list for all interfaces is not set
+  Incoming update filter list for all interfaces is not set
+  Router ID 203.0.113.2
+  Number of areas in this router is 1. 1 normal 0 stub 0 nssa
+  Maximum path: 4
+  Routing for Networks:
+    10.0.0.4 0.0.0.3 area 0
+    10.0.0.0 0.0.0.3 area 0
+  Routing Information Sources:
+    Gateway         Distance      Last Update
+    192.168.50.1         110      00:21:32
+    192.168.70.1         110      00:19:18
+    203.0.113.2          110      00:19:18
+  Distance: (default is 110)
 ```
 
 ### show ip nat translations
@@ -144,41 +184,59 @@ L       203.0.113.2/32 is directly connected, GigabitEthernet0/2
 
 ```
 
-Interface              IP-Address      OK? Method Status                Protocol 
-GigabitEthernet0/0     unassigned      YES unset  up                    up 
-GigabitEthernet0/0.60  192.168.60.1    YES manual up                    up 
-GigabitEthernet0/0.70  192.168.70.1    YES manual up                    up 
-GigabitEthernet0/1     10.0.0.2        YES manual up                    up 
-GigabitEthernet0/2     unassigned      YES unset  administratively down down 
+Interface              IP-Address      OK? Method Status                Protocol
+GigabitEthernet0/0     unassigned      YES unset  up                    up
+GigabitEthernet0/0.60  192.168.60.1    YES manual up                    up
+GigabitEthernet0/0.70  192.168.70.1    YES manual up                    up
+GigabitEthernet0/1     10.0.0.2        YES manual up                    up
+GigabitEthernet0/2     unassigned      YES unset  administratively down down
 Vlan1                  unassigned      YES unset  administratively down down
 ```
 
 ### show ip route
 
 ```
-
-     10.0.0.0/8 is variably subnetted, 2 subnets, 2 masks
+     10.0.0.0/8 is variably subnetted, 3 subnets, 2 masks
 C       10.0.0.0/30 is directly connected, GigabitEthernet0/1
 L       10.0.0.2/32 is directly connected, GigabitEthernet0/1
+O       10.0.0.4/30 [110/2] via 10.0.0.1, 00:21:44, GigabitEthernet0/1
+O    192.168.10.0/24 [110/3] via 10.0.0.1, 00:21:44, GigabitEthernet0/1
+O    192.168.20.0/24 [110/3] via 10.0.0.1, 00:21:44, GigabitEthernet0/1
+O    192.168.30.0/24 [110/3] via 10.0.0.1, 00:21:44, GigabitEthernet0/1
+O    192.168.50.0/24 [110/3] via 10.0.0.1, 00:21:44, GigabitEthernet0/1
      192.168.60.0/24 is variably subnetted, 2 subnets, 2 masks
 C       192.168.60.0/24 is directly connected, GigabitEthernet0/0.60
 L       192.168.60.1/32 is directly connected, GigabitEthernet0/0.60
      192.168.70.0/24 is variably subnetted, 2 subnets, 2 masks
 C       192.168.70.0/24 is directly connected, GigabitEthernet0/0.70
 L       192.168.70.1/32 is directly connected, GigabitEthernet0/0.70
-
 ```
 
 ### show ip ospf neighbor
 
 ```
-[output]
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+203.0.113.2       1   FULL/DR         00:00:32    10.0.0.1        GigabitEthernet0/1
 ```
 
 ### show ip protocols
 
 ```
-[output]
+Routing Protocol is "ospf 1"
+  Outgoing update filter list for all interfaces is not set
+  Incoming update filter list for all interfaces is not set
+  Router ID 192.168.70.1
+  Number of areas in this router is 1. 1 normal 0 stub 0 nssa
+  Maximum path: 4
+  Routing for Networks:
+    192.168.0.0 0.0.127.255 area 0
+    10.0.0.0 0.0.0.3 area 0
+  Routing Information Sources:
+    Gateway         Distance      Last Update
+    192.168.50.1         110      00:24:40
+    192.168.70.1         110      00:22:26
+    203.0.113.2          110      00:22:26
+  Distance: (default is 110)
 ```
 
 ### show ip dhcp binding
@@ -207,10 +265,10 @@ L       192.168.70.1/32 is directly connected, GigabitEthernet0/0.70
 
 ```
 
-Interface              IP-Address      OK? Method Status                Protocol 
-GigabitEthernet0/0     203.0.113.1     YES manual up                    up 
-GigabitEthernet0/1     198.51.100.1    YES manual up                    up 
-GigabitEthernet0/2     unassigned      YES unset  administratively down down 
+Interface              IP-Address      OK? Method Status                Protocol
+GigabitEthernet0/0     203.0.113.1     YES manual up                    up
+GigabitEthernet0/1     198.51.100.1    YES manual up                    up
+GigabitEthernet0/2     unassigned      YES unset  administratively down down
 Vlan1                  unassigned      YES unset  administratively down down
 ```
 
@@ -251,11 +309,11 @@ VLAN Name                             Status    Ports
 10   ADMIN                            active    Fa0/1, Fa0/2, Fa0/5
 20   ENGINEERING                      active    Fa0/3
 30   IT                               active    Fa0/4
-50   SERVERS                          active    
-1002 fddi-default                     active    
-1003 token-ring-default               active    
-1004 fddinet-default                  active    
-1005 trnet-default                    active  
+50   SERVERS                          active
+1002 fddi-default                     active
+1003 token-ring-default               active
+1004 fddinet-default                  active
+1005 trnet-default                    active
 ```
 
 ### show interfaces trunk
@@ -305,14 +363,14 @@ VLAN Name                             Status    Ports
                                                 Fa0/17, Fa0/18, Fa0/19, Fa0/20
                                                 Fa0/21, Fa0/22, Fa0/23, Fa0/24
                                                 Gig0/2
-10   ADMIN                            active    
+10   ADMIN                            active
 20   ENGINEERING                      active    Fa0/1
 30   IT                               active    Fa0/2, Fa0/3
 50   SERVERS                          active    Fa0/4
-1002 fddi-default                     active    
-1003 token-ring-default               active    
-1004 fddinet-default                  active    
-1005 trnet-default                    active    
+1002 fddi-default                     active
+1003 token-ring-default               active
+1004 fddinet-default                  active
+1005 trnet-default                    active
 ```
 
 ### show interfaces trunk
@@ -360,11 +418,11 @@ VLAN Name                             Status    Ports
                                                 Fa0/19, Fa0/20, Fa0/21, Fa0/22
                                                 Fa0/23, Fa0/24
 60   BRANCH-STAFF                     active    Fa0/1, Fa0/2
-70   BRANCH-STUDENTS                  active    
-1002 fddi-default                     active    
-1003 token-ring-default               active    
-1004 fddinet-default                  active    
-1005 trnet-default                    active    
+70   BRANCH-STUDENTS                  active
+1002 fddi-default                     active
+1003 token-ring-default               active
+1004 fddinet-default                  active
+1005 trnet-default                    active
 ```
 
 ### show interfaces trunk
@@ -416,12 +474,12 @@ VLAN Name                             Status    Ports
                                                 Fa0/15, Fa0/16, Fa0/17, Fa0/18
                                                 Fa0/19, Fa0/20, Fa0/21, Fa0/22
                                                 Fa0/23, Fa0/24, Gig0/2
-60   BRANCH-STAFF                     active    
+60   BRANCH-STAFF                     active
 70   BRANCH-STUDENTS                  active    Fa0/1, Fa0/2
-1002 fddi-default                     active    
-1003 token-ring-default               active    
-1004 fddinet-default                  active    
-1005 trnet-default                    active    
+1002 fddi-default                     active
+1003 token-ring-default               active
+1004 fddinet-default                  active
+1005 trnet-default                    active
 ```
 
 ### show interfaces trunk
