@@ -74,7 +74,15 @@ Routing Protocol is "ospf 1"
 ### show ip dhcp binding
 
 ```
-[output]
+IP address       Client-ID/              Lease expiration        Type
+                 Hardware address
+192.168.10.21    0030.F2D3.620B           --                     Automatic
+192.168.10.22    000A.4171.6A7B           --                     Automatic
+192.168.20.21    0040.0BE9.4AC2           --                     Automatic
+192.168.20.22    0004.9A9A.40AB           --                     Automatic
+192.168.30.21    00E0.A34D.3ECD           --                     Automatic
+192.168.30.22    0001.6405.0011           --                     Automatic
+192.168.30.23    0060.5C84.3135           --                     Automatic
 ```
 
 ### show access-lists
@@ -242,7 +250,12 @@ Routing Protocol is "ospf 1"
 ### show ip dhcp binding
 
 ```
-[output]
+IP address       Client-ID/              Lease expiration        Type
+                 Hardware address
+192.168.60.21    0090.0C13.63D1           --                     Automatic
+192.168.60.22    0030.F2E6.B788           --                     Automatic
+192.168.70.21    00D0.BC41.758E           --                     Automatic
+192.168.70.22    0001.96D3.1CE1           --                     Automatic
 ```
 
 ### show access-lists
