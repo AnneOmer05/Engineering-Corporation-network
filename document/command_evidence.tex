@@ -1,0 +1,1346 @@
+\documentclass[11pt, a4paper]{article}
+
+\usepackage[a4paper, top=2.4cm, bottom=2.4cm, left=2.0cm, right=2.0cm, headheight=22pt]{geometry}
+\usepackage{fontspec}
+\usepackage[english, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{english}
+\babelfont{rm}{Noto Sans}
+
+\usepackage[table]{xcolor}
+\usepackage{array, booktabs}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{listings}
+\usepackage{needspace}
+\usepackage{tocloft}
+\usepackage{tikz}
+\usetikzlibrary{calc}
+
+% ---------- Antique Gold & Warm Ivory Palette (Matches Main Documentation) ----------
+\definecolor{ivory}{HTML}{FDFBF7}
+\definecolor{obsidian}{HTML}{241F19}
+\definecolor{coverbg}{HTML}{16130F}
+\definecolor{coverpanel}{HTML}{211C16}
+\definecolor{gold}{HTML}{B08427}
+\definecolor{golddark}{HTML}{7D5B14}
+\definecolor{goldlight}{HTML}{F0D796}
+\definecolor{goldtint}{HTML}{FAF5EA}
+\definecolor{ink}{HTML}{231F1A}
+\definecolor{muted}{HTML}{6B5E4C}
+\definecolor{rule}{HTML}{DFD2B6}
+\definecolor{codebg}{HTML}{F9F5EB}
+\definecolor{codefg}{HTML}{3B2A12}
+\definecolor{tbdbg}{HTML}{F7E8E6}
+\definecolor{tbdfg}{HTML}{8A2424}
+
+\usepackage[colorlinks=true, linkcolor=golddark, urlcolor=golddark, citecolor=golddark,
+  bookmarksnumbered=true,
+  pdftitle={Engineering Corporation -- Command Evidence},
+  pdfauthor={Group 12}]{hyperref}
+
+% ---------- Spacing & Page Background ----------
+\pagecolor{ivory}
+\AtBeginDocument{\color{ink}}
+\linespread{1.15}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\raggedbottom
+\emergencystretch=3em
+\setcounter{tocdepth}{2}
+
+% ---------- Table of Contents Styling ----------
+\renewcommand{\contentsname}{Table of Contents}
+\renewcommand{\cfttoctitlefont}{\Large\bfseries\color{obsidian}}
+\renewcommand{\cftaftertoctitleskip}{10pt}
+\renewcommand{\cftsecfont}{\bfseries\color{ink}}
+\renewcommand{\cftsecpagefont}{\bfseries\color{golddark}}
+\renewcommand{\cftsecleader}{\color{rule}\cftdotfill{\cftdotsep}}
+\setlength{\cftbeforesecskip}{5pt}
+\setlength{\cftsecnumwidth}{2.2em}
+
+% ---------- Header & Footer ----------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{muted}Group 12 \textperiodcentered\ Command Evidence}
+\fancyhead[R]{\small\color{muted}\leftmark}
+\fancyfoot[C]{\small\color{muted}Page \thepage\ of \pageref{LastPage}}
+\renewcommand{\sectionmark}[1]{\markboth{\thesection\quad #1}{\thesection\quad #1}}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rule}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrulewidth}{0pt}
+
+% ---------- Listings (CLI Output Blocks) ----------
+\lstset{
+  basicstyle=\ttfamily\scriptsize\color{ink},
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{rule},
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  xleftmargin=6pt,
+  xrightmargin=6pt,
+  aboveskip=4pt,
+  belowskip=8pt
+}
+
+% ---------- Helpers ----------
+\newcommand{\code}[1]{\textcolor{codefg}{\texttt{#1}}}
+\newcommand{\goldrule}{{\setlength{\parskip}{0pt}\par\nobreak\vspace{-10pt}\noindent\textcolor{gold}{\rule{\textwidth}{0.9pt}}\par\nobreak\vspace{4pt}}}
+\newcommand{\tbdbox}[2]{%
+  \par\vspace{4pt}\noindent
+  \begin{minipage}{\textwidth}
+  \setlength{\fboxsep}{8pt}%
+  \fcolorbox{tbdfg}{tbdbg}{%
+    \parbox{0.96\textwidth}{\centering\vspace{0.22cm}
+      {\color{tbdfg}\bfseries\small [TBD -- Missing Command Output]}\\[3pt]
+      {\color{ink}\footnotesize Device: \texttt{#1} \quad\textperiodcentered\quad Command: \texttt{#2}}\vspace{0.22cm}}}%
+  \end{minipage}\par\vspace{8pt}}
+
+% Keep device sections and command headings attached to their output blocks
+\let\oldsection\section
+\renewcommand{\section}{\needspace{14\baselineskip}\oldsection}
+\let\oldsubsection\subsection
+\renewcommand{\subsection}{\needspace{10\baselineskip}\oldsubsection}
+
+\begin{document}
+
+% ============================ COVER PAGE ============================
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture, overlay]
+  % Full-bleed deep obsidian background
+  \fill[coverbg] (current page.south west) rectangle (current page.north east);
+
+  % Outer gold architectural border with notched art-deco corners
+  \draw[gold, line width=1.1pt]
+    ($(current page.north west)+(1.5cm,-1.1cm)$) --
+    ($(current page.north east)+(-1.5cm,-1.1cm)$) --
+    ($(current page.north east)+(-1.5cm,-1.5cm)$) --
+    ($(current page.north east)+(-1.1cm,-1.5cm)$) --
+    ($(current page.south east)+(-1.1cm,1.5cm)$) --
+    ($(current page.south east)+(-1.5cm,1.5cm)$) --
+    ($(current page.south east)+(-1.5cm,1.1cm)$) --
+    ($(current page.south west)+(1.5cm,1.1cm)$) --
+    ($(current page.south west)+(1.5cm,1.5cm)$) --
+    ($(current page.south west)+(1.1cm,1.5cm)$) --
+    ($(current page.north west)+(1.1cm,-1.5cm)$) --
+    ($(current page.north west)+(1.5cm,-1.5cm)$) -- cycle;
+
+  % Subtle inner accent corner brackets (matching main documentation)
+  \draw[gold!50, line width=0.5pt]
+    ($(current page.north west)+(1.35cm,-2.3cm)$) --
+    ($(current page.north west)+(1.35cm,-1.35cm)$) --
+    ($(current page.north west)+(2.3cm,-1.35cm)$);
+  \draw[gold!50, line width=0.5pt]
+    ($(current page.north east)+(-1.35cm,-2.3cm)$) --
+    ($(current page.north east)+(-1.35cm,-1.35cm)$) --
+    ($(current page.north east)+(-2.3cm,-1.35cm)$);
+  \draw[gold!50, line width=0.5pt]
+    ($(current page.south west)+(1.35cm,2.3cm)$) --
+    ($(current page.south west)+(1.35cm,1.35cm)$) --
+    ($(current page.south west)+(2.3cm,1.35cm)$);
+  \draw[gold!50, line width=0.5pt]
+    ($(current page.south east)+(-1.35cm,2.3cm)$) --
+    ($(current page.south east)+(-1.35cm,1.35cm)$) --
+    ($(current page.south east)+(-2.3cm,1.35cm)$);
+
+  % Top institution header
+  \node[anchor=north west, inner sep=0, text width=15cm]
+    at ($(current page.north west)+(2.2cm,-2.3cm)$) {%
+      {\normalsize\bfseries\color{gold} ENGINEERING CORPORATION}\\[4pt]
+      {\footnotesize\color{goldlight!75} FACULTY OF ENGINEERING \textperiodcentered\ CAIRO UNIVERSITY}%
+    };
+
+  % Main Title Block
+  \node[anchor=north west, inner sep=0, text width=15.5cm]
+    at ($(current page.north west)+(2.2cm,-4.2cm)$) {%
+      {\fontsize{34}{40}\selectfont\bfseries\color{white} Cisco IOS\\[4pt] Command Evidence}\\[12pt]
+      {\color{gold}\rule{3.2cm}{2pt}}\\[12pt]
+      {\large\itshape\color{goldlight!90} Routers \textperiodcentered\ Switches \textperiodcentered\ Verification Outputs \textperiodcentered\ Configurations}%
+    };
+
+  % Companion Centerpiece: Cybernetic Network Octopus in Hexagonal Crest + CLI Console Node
+  \begin{scope}[shift={($(current page.center)+(1.4cm,-0.8cm)$)}, scale=0.82]
+    % Ambient hexagonal & circular technical framing (distinct shape from Volume 1)
+    \draw[gold, opacity=0.14, line width=0.8pt]
+      (30:3.7cm) -- (90:3.7cm) -- (150:3.7cm) -- (210:3.7cm) -- (270:3.7cm) -- (330:3.7cm) -- cycle;
+    \draw[gold, opacity=0.09, line width=0.6pt, dashed]
+      (0:4.8cm) -- (60:4.8cm) -- (120:4.8cm) -- (180:4.8cm) -- (240:4.8cm) -- (300:4.8cm) -- cycle;
+    \draw[gold, opacity=0.10, line width=0.5pt] (0,0.6) circle (3.2cm);
+
+    % Left CLI Console / Terminal Emblem (Command Evidence signature node)
+    \begin{scope}[shift={(-7.2,-0.6)}]
+      \draw[gold, opacity=0.45, line width=0.7pt] (1.35,0) -- (2.3,0) -- (3.0,0.6);
+      \draw[gold, opacity=0.45, line width=0.7pt] (0,0.95) -- (0,1.9);
+      \fill[gold, opacity=0.75] (0,1.9) circle (0.08);
+      \fill[coverpanel] (-1.35,-0.9) rectangle (1.35,0.9);
+      \draw[gold, line width=1.0pt, rounded corners=3pt] (-1.35,-0.9) rectangle (1.35,0.9);
+      % Terminal top bar
+      \draw[gold!60, line width=0.6pt] (-1.35,0.48) -- (1.35,0.48);
+      \fill[goldlight] (-1.05,0.69) circle (0.06) (-0.82,0.69) circle (0.06) (-0.59,0.69) circle (0.06);
+      % Prompt symbol >_
+      \draw[goldlight, line width=1.1pt] (-0.95,0.10) -- (-0.62,-0.12) -- (-0.95,-0.34);
+      \draw[goldlight, line width=1.1pt] (-0.45,-0.34) -- (0.05,-0.34);
+      \draw[gold!60, line width=0.6pt] (-0.95,-0.60) -- (0.85,-0.60);
+    \end{scope}
+
+    % Upper-Left Router Mini-Node
+    \begin{scope}[shift={(-5.4,3.1)}, scale=0.85]
+      \draw[gold, opacity=0.45, line width=0.7pt] (-1.1,0) -- (1.1,0) (0,-1.1) -- (0,1.1);
+      \fill[coverbg] (0,0) circle (0.62cm);
+      \draw[gold, line width=1pt] (0,0) circle (0.62cm);
+      \draw[goldlight, line width=0.9pt, <->] (-0.34,-0.34) -- (0.34,0.34);
+      \draw[goldlight, line width=0.9pt, <->] (-0.34,0.34) -- (0.34,-0.34);
+    \end{scope}
+
+    % Lower-Right Switch Mini-Node
+    \begin{scope}[shift={(4.8,-3.3)}, scale=0.85]
+      \draw[gold, opacity=0.45, line width=0.7pt] (-1.1,0) -- (1.1,0) (0,-1.1) -- (0,1.1);
+      \fill[coverbg] (0,0) circle (0.62cm);
+      \draw[gold, line width=1pt] (0,0) circle (0.62cm);
+      \draw[goldlight, line width=0.9pt, ->] (-0.34,0.20) -- (0.34,0.20);
+      \draw[goldlight, line width=0.9pt, <-] (-0.34,-0.20) -- (0.34,-0.20);
+    \end{scope}
+
+    % 8 Flowing Ethernet Cable Tentacles (Sweeping dynamic pose)
+    % Tentacle 1 (upper left toward router)
+    \draw[coverpanel, line width=6pt, line cap=round] (-0.7,0.5) .. controls (-2.1,0.7) and (-3.0,2.2) .. (-4.1,2.9);
+    \draw[gold, line width=1.2pt, line cap=round] (-0.7,0.5) .. controls (-2.1,0.7) and (-3.0,2.2) .. (-4.1,2.9);
+    % Tentacle 2 (mid-left toward CLI terminal)
+    \draw[coverpanel, line width=6.5pt, line cap=round] (-0.9,0.0) .. controls (-2.5,-0.5) and (-3.8,0.4) .. (-5.3,-0.2);
+    \draw[gold, line width=1.3pt, line cap=round] (-0.9,0.0) .. controls (-2.5,-0.5) and (-3.8,0.4) .. (-5.3,-0.2);
+    % Tentacle 3 (lower-left)
+    \draw[coverpanel, line width=6pt, line cap=round] (-0.6,-0.5) .. controls (-2.0,-1.4) and (-3.5,-1.8) .. (-4.6,-3.2);
+    \draw[gold, line width=1.2pt, line cap=round] (-0.6,-0.5) .. controls (-2.0,-1.4) and (-3.5,-1.8) .. (-4.6,-3.2);
+    % Tentacle 4 (bottom-center-left)
+    \draw[coverpanel, line width=5.5pt, line cap=round] (-0.2,-0.8) .. controls (-1.1,-2.2) and (-1.6,-3.4) .. (-1.2,-4.4);
+    \draw[gold, line width=1.1pt, line cap=round] (-0.2,-0.8) .. controls (-1.1,-2.2) and (-1.6,-3.4) .. (-1.2,-4.4);
+    % Tentacle 5 (bottom-center-right)
+    \draw[coverpanel, line width=5.5pt, line cap=round] (0.3,-0.8) .. controls (1.1,-2.1) and (2.0,-3.3) .. (3.2,-3.8);
+    \draw[gold, line width=1.1pt, line cap=round] (0.3,-0.8) .. controls (1.1,-2.1) and (2.0,-3.3) .. (3.2,-3.8);
+    % Tentacle 6 (mid-lower-right)
+    \draw[coverpanel, line width=6.5pt, line cap=round] (0.7,-0.3) .. controls (2.2,-1.2) and (3.6,-0.7) .. (4.9,-1.5);
+    \draw[gold, line width=1.3pt, line cap=round] (0.7,-0.3) .. controls (2.2,-1.2) and (3.6,-0.7) .. (4.9,-1.5);
+    % Tentacle 7 (mid-upper-right)
+    \draw[coverpanel, line width=6pt, line cap=round] (0.8,0.2) .. controls (2.4,0.2) and (3.4,1.3) .. (4.6,1.8);
+    \draw[gold, line width=1.2pt, line cap=round] (0.8,0.2) .. controls (2.4,0.2) and (3.4,1.3) .. (4.6,1.8);
+    % Tentacle 8 (top-right)
+    \draw[coverpanel, line width=5.5pt, line cap=round] (0.5,0.6) .. controls (1.7,1.4) and (2.2,2.7) .. (3.4,3.4);
+    \draw[gold, line width=1.1pt, line cap=round] (0.5,0.6) .. controls (1.7,1.4) and (2.2,2.7) .. (3.4,3.4);
+
+    % Golden RJ45 Ethernet Connectors at tentacle ends
+    \foreach \x/\y/\ang in {
+      -4.1/2.9/148,
+      -5.3/-0.2/175,
+      -4.6/-3.2/-128,
+      -1.2/-4.4/-78,
+      3.2/-3.8/-28,
+      4.9/-1.5/-18,
+      4.6/1.8/22,
+      3.4/3.4/40
+    } {
+      \begin{scope}[shift={(\x,\y)}, rotate=\ang]
+        \fill[gold!85] (-0.18,-0.16) rectangle (0.28,0.16);
+        \draw[goldlight, line width=0.7pt] (-0.18,-0.16) rectangle (0.28,0.16);
+        \fill[goldlight] (0.28,-0.12) rectangle (0.46,0.12);
+        \draw[coverbg, line width=0.45pt] (0.32,-0.08) -- (0.44,-0.08) (0.32,0) -- (0.44,0) (0.32,0.08) -- (0.44,0.08);
+        \draw[goldlight, opacity=0.65, line width=0.5pt] (0.52,0) -- (0.80,0) (0.50,0.08) -- (0.74,0.20) (0.50,-0.08) -- (0.74,-0.20);
+      \end{scope}
+    }
+
+    % Cybernetic Octopus Head / Core Router Dome (slightly rotated -6 deg for dynamic silhouette)
+    \begin{scope}[rotate=-6]
+      \fill[coverpanel] (0,1.25) ellipse (1.50cm and 1.80cm);
+      \draw[gold, line width=1.6pt] (0,1.25) ellipse (1.50cm and 1.80cm);
+      \draw[goldlight, opacity=0.55, line width=0.6pt] (0,1.38) ellipse (1.24cm and 1.48cm);
+
+      % Geometric circuit traces on the dome
+      \draw[gold, line width=0.85pt] (0,3.05) -- (0,2.2) -- (-0.45,1.75) -- (-0.45,0.95);
+      \draw[gold, line width=0.85pt] (0,2.2) -- (0.45,1.75) -- (0.45,0.95);
+      \draw[gold!75, line width=0.7pt] (-0.85,2.55) -- (-0.85,1.65) -- (-1.12,1.35);
+      \draw[gold!75, line width=0.7pt] (0.85,2.55) -- (0.85,1.65) -- (1.12,1.35);
+      \fill[goldlight] (0,2.2) circle (0.07) (-0.45,1.75) circle (0.06) (0.45,1.75) circle (0.06);
+
+      % Glowing golden cybernetic eyes
+      \fill[coverbg] (-0.63,0.38) ellipse (0.42cm and 0.28cm);
+      \fill[coverbg] (0.63,0.38) ellipse (0.42cm and 0.28cm);
+      \draw[gold, line width=1.1pt] (-0.63,0.38) ellipse (0.42cm and 0.28cm);
+      \draw[gold, line width=1.1pt] (0.63,0.38) ellipse (0.42cm and 0.28cm);
+      \fill[goldlight] (-0.60,0.38) ellipse (0.19cm and 0.12cm);
+      \fill[goldlight] (0.60,0.38) ellipse (0.19cm and 0.12cm);
+      \fill[coverbg] (-0.60,0.38) circle (0.06cm);
+      \fill[coverbg] (0.60,0.38) circle (0.06cm);
+
+      % Lower collar / tentacle crown
+      \draw[gold, line width=1.2pt] (-1.02,-0.22) .. controls (-0.4,-0.62) and (0.4,-0.62) .. (1.02,-0.22);
+    \end{scope}
+  \end{scope}
+
+  % Compact 2x2 Group Members Panel above footer
+  \node[anchor=south west, inner sep=0, text width=16.6cm]
+    at ($(current page.south west)+(2.2cm,3.35cm)$) {%
+      {\footnotesize\bfseries\color{gold} GROUP 12 MEMBERS}\\[6pt]
+      {\small\color{white} Ali Tharwat Ali Ahmed \textcolor{goldlight}{\texttt{(91240474)}} \hfill Anne Omer Ali \textcolor{goldlight}{\texttt{(91241299)}}}\\[4pt]
+      {\small\color{white} Ahmed Essam \textcolor{goldlight}{\texttt{(91240101)}} \hfill Alaa Tarek \textcolor{goldlight}{\texttt{(91240162)}}}%
+    };
+
+  % Bottom footer rule & metadata line inside frame
+  \draw[gold, line width=0.7pt]
+    ($(current page.south west)+(2.2cm,2.75cm)$) --
+    ($(current page.south east)+(-2.2cm,2.75cm)$);
+
+  \node[anchor=south, inner sep=0, text width=16.6cm, align=center]
+    at ($(current page.south)+(0,1.95cm)$) {%
+      {\small\color{goldlight} Computer Networks (CMPS301) \quad\textcolor{gold}{|}\quad Group 12 \quad\textcolor{gold}{|}\quad Cisco Packet Tracer 9.0}%
+    };
+\end{tikzpicture}
+\null
+\end{titlepage}
+
+% ============================ TABLE OF CONTENTS ============================
+\clearpage
+\thispagestyle{plain}
+{\setlength{\parskip}{0pt}\tableofcontents}
+\clearpage
+
+% ============================ PART 1: ROUTERS ============================
+\section{R-HQ1 (HQ Internal Router)}
+\goldrule
+
+\subsection{\code{show ip interface brief}}
+\begin{lstlisting}[title={\small\bfseries\color{golddark} R-HQ1\# show ip interface brief}]
+Interface              IP-Address      OK? Method Status                Protocol
+GigabitEthernet0/0     unassigned      YES unset  up                    up
+GigabitEthernet0/0.10  192.168.10.1    YES manual up                    up
+GigabitEthernet0/0.20  192.168.20.1    YES manual up                    up
+GigabitEthernet0/0.30  192.168.30.1    YES manual up                    up
+GigabitEthernet0/0.50  192.168.50.1    YES manual up                    up
+GigabitEthernet0/1     10.0.0.5        YES manual up                    up
+GigabitEthernet0/2     unassigned      YES unset  administratively down down
+Vlan1                  unassigned      YES unset  administratively down down
+\end{lstlisting}
+
+\subsection{\code{show ip route}}
+\begin{lstlisting}[title={\small\bfseries\color{golddark} R-HQ1\# show ip route}]
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, E - EGP
+       i - IS-IS, L1 - IS-IS level-1, L2 - IS-IS level-2, ia - IS-IS inter area
+       * - candidate default, U - per-user static route, o - ODR
+       P - periodic downloaded static route
+
+Gateway of last resort is 10.0.0.6 to network 0.0.0.0
+
+     10.0.0.0/8 is variably subnetted, 3 subnets, 2 masks
+O       10.0.0.0/30 [110/2] via 10.0.0.6, 4294967274:4294967266:4294967279, GigabitEthernet0/1
+C       10.0.0.4/30 is directly connected, GigabitEthernet0/1
+L       10.0.0.5/32 is directly connected, GigabitEthernet0/1
+     192.168.10.0/24 is variably subnetted, 2 subnets, 2 masks
+C       192.168.10.0/24 is directly connected, GigabitEthernet0/0.10
+L       192.168.10.1/32 is directly connected, GigabitEthernet0/0.10
+     192.168.20.0/24 is variably subnetted, 2 subnets, 2 masks
+C       192.168.20.0/24 is directly connected, GigabitEthernet0/0.20
+L       192.168.20.1/32 is directly connected, GigabitEthernet0/0.20
+     192.168.30.0/24 is variably subnetted, 2 subnets, 2 masks
+C       192.168.30.0/24 is directly connected, GigabitEthernet0/0.30
+L       192.168.30.1/32 is directly connected, GigabitEthernet0/0.30
+     192.168.50.0/24 is variably subnetted, 2 subnets, 2 masks
+C       192.168.50.0/24 is directly connected, GigabitEthernet0/0.50
+L       192.168.50.1/32 is directly connected, GigabitEthernet0/0.50
+O    192.168.60.0/24 [110/3] via 10.0.0.6, 4294967274:4294967266:4294967279, GigabitEthernet0/1
+O    192.168.70.0/24 [110/3] via 10.0.0.6, 4294967274:4294967266:4294967279, GigabitEthernet0/1
+O*E2 0.0.0.0/0 [110/1] via 10.0.0.6, 4294967274:4294967266:4294967279, GigabitEthernet0/1
+\end{lstlisting}
+
+\subsection{\code{show ip ospf neighbor}}
+\begin{lstlisting}[title={\small\bfseries\color{golddark} R-HQ1\# show ip ospf neighbor}]
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+203.0.113.2       1   FULL/DR         00:00:39    10.0.0.6        GigabitEthernet0/1
+\end{lstlisting}
+
+\subsection{\code{show ip protocols}}
+\begin{lstlisting}[title={\small\bfseries\color{golddark} R-HQ1\# show ip protocols}]
+Routing Protocol is "ospf 1"
+  Outgoing update filter list for all interfaces is not set
+  Incoming update filter list for all interfaces is not set
+  Router ID 192.168.50.1
+  Number of areas in this router is 1. 1 normal 0 stub 0 nssa
+  Maximum path: 4
+  Routing for Networks:
+    192.168.0.0 0.0.63.255 area 0
+    10.0.0.4 0.0.0.3 area 0
+  Routing Information Sources:
+    Gateway         Distance      Last Update
+    192.168.50.1         110      00:00:32
+    192.168.70.1         110      00:00:34
+    203.0.113.2          110      00:00:32
+  Distance: (default is 110)
+\end{lstlisting}
+
+\subsection{\code{show ip dhcp binding}}
+\begin{lstlisting}[title={\small\bfseries\color{golddark} R-HQ1\# show ip dhcp binding}]
+IP address       Client-ID/              Lease expiration        Type
+                 Hardware address
+192.168.10.22    0030.F2D3.620B           --                     Automatic
+192.168.10.21    000A.4171.6A7B           --                     Automatic
+192.168.20.21    0040.0BE9.4AC2           --                     Automatic
+192.168.20.22    0004.9A9A.40AB           --                     Automatic
+192.168.30.22    0060.5C84.3135           --                     Automatic
+192.168.30.21    00E0.A34D.3ECD           --                     Automatic
+192.168.30.23    0001.6405.0011           --                     Automatic
+\end{lstlisting}
+
+\subsection{\code{show access-lists}}
+\begin{lstlisting}[title={\small\bfseries\color{golddark} R-HQ1\# show access-lists}]
+Extended IP access list ENGINEERING-IN
+    10 deny tcp 192.168.20.0 0.0.0.255 192.168.10.0 0.0.0.255 eq www (24 match(es))
+    20 permit ip any any (29 match(es))
+\end{lstlisting}
+
+\subsection{\code{show running-config}}
+\begin{lstlisting}[title={\small\bfseries\color{golddark} R-HQ1\# show running-config}]
+Current configuration : 1847 bytes
+!
+version 15.1
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+no service password-encryption
+!
+hostname R-HQ1
+!
+ip dhcp excluded-address 192.168.10.1 192.168.10.20
+ip dhcp excluded-address 192.168.20.1 192.168.20.20
+ip dhcp excluded-address 192.168.30.1 192.168.30.20
+!
+ip dhcp pool HQ-ADMIN
+ network 192.168.10.0 255.255.255.0
+ default-router 192.168.10.1
+ dns-server 192.168.50.10
+ip dhcp pool HQ-ENGINEERING
+ network 192.168.20.0 255.255.255.0
+ default-router 192.168.20.1
+ dns-server 192.168.50.10
+ip dhcp pool HQ-IT
+ network 192.168.30.0 255.255.255.0
+ default-router 192.168.30.1
+ dns-server 192.168.50.10
+!
+ip cef
+no ipv6 cef
+!
+license udi pid CISCO2911/K9 sn FTX152496IF-
+!
+spanning-tree mode pvst
+!
+interface GigabitEthernet0/0
+ no ip address
+ duplex auto
+ speed auto
+!
+interface GigabitEthernet0/0.10
+ encapsulation dot1Q 10
+ ip address 192.168.10.1 255.255.255.0
+!
+interface GigabitEthernet0/0.20
+ encapsulation dot1Q 20
+ ip address 192.168.20.1 255.255.255.0
+ ip access-group ENGINEERING-IN in
+!
+interface GigabitEthernet0/0.30
+ encapsulation dot1Q 30
+ ip address 192.168.30.1 255.255.255.0
+!
+interface GigabitEthernet0/0.50
+ encapsulation dot1Q 50
+ ip address 192.168.50.1 255.255.255.0
+!
+interface GigabitEthernet0/1
+ ip address 10.0.0.5 255.255.255.252
+ duplex auto
+ speed auto
+!
+interface GigabitEthernet0/2
+ no ip address
+ duplex auto
+ speed auto
+ shutdown
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+router ospf 1
+ log-adjacency-changes
+ network 192.168.0.0 0.0.63.255 area 0
+ network 10.0.0.4 0.0.0.3 area 0
+!
+ip classless
+!
+ip flow-export version 9
+!
+ip access-list extended ENGINEERING-IN
+ deny tcp 192.168.20.0 0.0.0.255 192.168.10.0 0.0.0.255 eq www
+ permit ip any any
+!
+line con 0
+!
+line aux 0
+!
+line vty 0 4
+ login
+!
+end
+\end{lstlisting}
+
+% ============================ R-HQ2 ============================
+\section{R-HQ2 (WAN \& NAT/PAT Edge Router)}
+\goldrule
+
+\subsection{\code{show ip interface brief}}
+\begin{lstlisting}[title={\small\bfseries\color{golddark} R-HQ2\# show ip interface brief}]
+Interface              IP-Address      OK? Method Status                Protocol
+GigabitEthernet0/0     10.0.0.6        YES manual up                    up
+GigabitEthernet0/1     10.0.0.1        YES manual up                    up
+GigabitEthernet0/2     203.0.113.2     YES manual up                    up
+Vlan1                  unassigned      YES unset  administratively down down
+\end{lstlisting}
+
+\subsection{\code{show ip route}}
+\begin{lstlisting}[title={\small\bfseries\color{golddark} R-HQ2\# show ip route}]
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, E - EGP
+       i - IS-IS, L1 - IS-IS level-1, L2 - IS-IS level-2, ia - IS-IS inter area
+       * - candidate default, U - per-user static route, o - ODR
+       P - periodic downloaded static route
+
+Gateway of last resort is 203.0.113.1 to network 0.0.0.0
+
+     10.0.0.0/8 is variably subnetted, 4 subnets, 2 masks
+C       10.0.0.0/30 is directly connected, GigabitEthernet0/1
+L       10.0.0.1/32 is directly connected, GigabitEthernet0/1
+C       10.0.0.4/30 is directly connected, GigabitEthernet0/0
+L       10.0.0.6/32 is directly connected, GigabitEthernet0/0
+O    192.168.10.0/24 [110/2] via 10.0.0.5, 04:52:47, GigabitEthernet0/0
+O    192.168.20.0/24 [110/2] via 10.0.0.5, 04:52:47, GigabitEthernet0/0
+O    192.168.30.0/24 [110/2] via 10.0.0.5, 04:52:47, GigabitEthernet0/0
+O    192.168.50.0/24 [110/2] via 10.0.0.5, 04:52:47, GigabitEthernet0/0
+O    192.168.60.0/24 [110/2] via 10.0.0.2, 04:52:47, GigabitEthernet0/1
+O    192.168.70.0/24 [110/2] via 10.0.0.2, 04:52:47, GigabitEthernet0/1
+     203.0.113.0/24 is variably subnetted, 2 subnets, 2 masks
+C       203.0.113.0/30 is directly connected, GigabitEthernet0/2
+L       203.0.113.2/32 is directly connected, GigabitEthernet0/2
+S*   0.0.0.0/0 [1/0] via 203.0.113.1
+\end{lstlisting}
+
+\subsection{\code{show ip ospf neighbor}}
+\begin{lstlisting}[title={\small\bfseries\color{golddark} R-HQ2\# show ip ospf neighbor}]
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+192.168.70.1      1   FULL/BDR        00:00:30    10.0.0.2        GigabitEthernet0/1
+192.168.50.1      1   FULL/BDR        00:00:30    10.0.0.5        GigabitEthernet0/0
+\end{lstlisting}
+
+\subsection{\code{show ip protocols}}
+\begin{lstlisting}[title={\small\bfseries\color{golddark} R-HQ2\# show ip protocols}]
+Routing Protocol is "ospf 1"
+  Outgoing update filter list for all interfaces is not set
+  Incoming update filter list for all interfaces is not set
+  Router ID 203.0.113.2
+  It is an autonomous system boundary router
+  Redistributing External Routes from,
+  Number of areas in this router is 1. 1 normal 0 stub 0 nssa
+  Maximum path: 4
+  Routing for Networks:
+    10.0.0.4 0.0.0.3 area 0
+    10.0.0.0 0.0.0.3 area 0
+  Routing Information Sources:
+    Gateway         Distance      Last Update
+    192.168.50.1         110      00:23:45
+    192.168.70.1         110      00:23:45
+    203.0.113.2          110      00:23:45
+  Distance: (default is 110)
+\end{lstlisting}
+
+\subsection{\code{show ip nat translations}}
+\begin{lstlisting}[title={\small\bfseries\color{golddark} R-HQ2\# show ip nat translations}]
+Pro  Inside global     Inside local       Outside local      Outside global
+tcp 203.0.113.2:1025   192.168.70.21:1025 198.51.100.10:80   198.51.100.10:80
+tcp 203.0.113.2:1027   192.168.70.21:1027 198.51.100.10:80   198.51.100.10:80
+\end{lstlisting}
+
+\subsection{\code{show ip nat statistics}}
+\begin{lstlisting}[title={\small\bfseries\color{golddark} R-HQ2\# show ip nat statistics}]
+Total translations: 2 (0 static, 2 dynamic, 2 extended)
+Outside Interfaces: GigabitEthernet0/2
+Inside Interfaces: GigabitEthernet0/0 , GigabitEthernet0/1
+Hits: 16  Misses: 2
+Expired translations: 0
+Dynamic mappings:
+\end{lstlisting}
+
+\subsection{\code{show access-lists}}
+\begin{lstlisting}[title={\small\bfseries\color{golddark} R-HQ2\# show access-lists}]
+Standard IP access list PAT-LANS
+    10 permit 192.168.10.0 0.0.0.255
+    20 permit 192.168.20.0 0.0.0.255
+    30 permit 192.168.30.0 0.0.0.255
+    40 permit 192.168.50.0 0.0.0.255
+    50 permit 192.168.60.0 0.0.0.255
+    60 permit 192.168.70.0 0.0.0.255
+\end{lstlisting}
+
+\subsection{\code{show running-config}}
+\begin{lstlisting}[title={\small\bfseries\color{golddark} R-HQ2\# show running-config}]
+Building configuration...
+
+Current configuration : 1243 bytes
+!
+version 15.1
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+no service password-encryption
+!
+hostname R-HQ2
+!
+ip cef
+no ipv6 cef
+!
+license udi pid CISCO2911/K9 sn FTX152465JL-
+!
+spanning-tree mode pvst
+!
+interface GigabitEthernet0/0
+ ip address 10.0.0.6 255.255.255.252
+ ip nat inside
+ duplex auto
+ speed auto
+!
+interface GigabitEthernet0/1
+ ip address 10.0.0.1 255.255.255.252
+ ip nat inside
+ duplex auto
+ speed auto
+!
+interface GigabitEthernet0/2
+ ip address 203.0.113.2 255.255.255.252
+ ip nat outside
+ duplex auto
+ speed auto
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+router ospf 1
+ log-adjacency-changes
+ network 10.0.0.4 0.0.0.3 area 0
+ network 10.0.0.0 0.0.0.3 area 0
+ default-information originate
+!
+ip nat inside source list PAT-LANS interface GigabitEthernet0/2 overload
+ip classless
+ip route 0.0.0.0 0.0.0.0 203.0.113.1
+!
+ip flow-export version 9
+!
+ip access-list standard PAT-LANS
+ permit 192.168.10.0 0.0.0.255
+ permit 192.168.20.0 0.0.0.255
+ permit 192.168.30.0 0.0.0.255
+ permit 192.168.50.0 0.0.0.255
+ permit 192.168.60.0 0.0.0.255
+ permit 192.168.70.0 0.0.0.255
+!
+line con 0
+!
+line aux 0
+!
+line vty 0 4
+ login
+!
+end
+\end{lstlisting}
+
+% ============================ R-BR1 ============================
+\section{R-BR1 (Branch Office Router)}
+\goldrule
+
+\subsection{\code{show ip interface brief}}
+\begin{lstlisting}[title={\small\bfseries\color{golddark} R-BR1\# show ip interface brief}]
+Interface              IP-Address      OK? Method Status                Protocol
+GigabitEthernet0/0     unassigned      YES unset  up                    up
+GigabitEthernet0/0.60  192.168.60.1    YES manual up                    up
+GigabitEthernet0/0.70  192.168.70.1    YES manual up                    up
+GigabitEthernet0/1     10.0.0.2        YES manual up                    up
+GigabitEthernet0/2     unassigned      YES unset  administratively down down
+Vlan1                  unassigned      YES unset  administratively down down
+\end{lstlisting}
+
+\subsection{\code{show ip route}}
+\begin{lstlisting}[title={\small\bfseries\color{golddark} R-BR1\# show ip route}]
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, E - EGP
+       i - IS-IS, L1 - IS-IS level-1, L2 - IS-IS level-2, ia - IS-IS inter area
+       * - candidate default, U - per-user static route, o - ODR
+       P - periodic downloaded static route
+
+Gateway of last resort is 10.0.0.1 to network 0.0.0.0
+
+     10.0.0.0/8 is variably subnetted, 3 subnets, 2 masks
+C       10.0.0.0/30 is directly connected, GigabitEthernet0/1
+L       10.0.0.2/32 is directly connected, GigabitEthernet0/1
+O       10.0.0.4/30 [110/2] via 10.0.0.1, 00:31:51, GigabitEthernet0/1
+O    192.168.10.0/24 [110/3] via 10.0.0.1, 00:31:51, GigabitEthernet0/1
+O    192.168.20.0/24 [110/3] via 10.0.0.1, 00:31:51, GigabitEthernet0/1
+O    192.168.30.0/24 [110/3] via 10.0.0.1, 00:31:51, GigabitEthernet0/1
+O    192.168.50.0/24 [110/3] via 10.0.0.1, 00:31:51, GigabitEthernet0/1
+     192.168.60.0/24 is variably subnetted, 2 subnets, 2 masks
+C       192.168.60.0/24 is directly connected, GigabitEthernet0/0.60
+L       192.168.60.1/32 is directly connected, GigabitEthernet0/0.60
+     192.168.70.0/24 is variably subnetted, 2 subnets, 2 masks
+C       192.168.70.0/24 is directly connected, GigabitEthernet0/0.70
+L       192.168.70.1/32 is directly connected, GigabitEthernet0/0.70
+O*E2 0.0.0.0/0 [110/1] via 10.0.0.1, 00:31:51, GigabitEthernet0/1
+\end{lstlisting}
+
+\subsection{\code{show ip ospf neighbor}}
+\begin{lstlisting}[title={\small\bfseries\color{golddark} R-BR1\# show ip ospf neighbor}]
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+203.0.113.2       1   FULL/DR         00:00:32    10.0.0.1        GigabitEthernet0/1
+\end{lstlisting}
+
+\subsection{\code{show ip protocols}}
+\begin{lstlisting}[title={\small\bfseries\color{golddark} R-BR1\# show ip protocols}]
+Routing Protocol is "ospf 1"
+  Outgoing update filter list for all interfaces is not set
+  Incoming update filter list for all interfaces is not set
+  Router ID 192.168.70.1
+  Number of areas in this router is 1. 1 normal 0 stub 0 nssa
+  Maximum path: 4
+  Routing for Networks:
+    192.168.0.0 0.0.127.255 area 0
+    10.0.0.0 0.0.0.3 area 0
+  Routing Information Sources:
+    Gateway         Distance      Last Update
+    192.168.50.1         110      00:24:40
+    192.168.70.1         110      00:22:26
+    203.0.113.2          110      00:22:26
+  Distance: (default is 110)
+\end{lstlisting}
+
+\subsection{\code{show ip dhcp binding}}
+\begin{lstlisting}[title={\small\bfseries\color{golddark} R-BR1\# show ip dhcp binding}]
+IP address       Client-ID/              Lease expiration        Type
+                 Hardware address
+192.168.60.21    0090.0C13.63D1           --                     Automatic
+192.168.60.22    0030.F2E6.B788           --                     Automatic
+192.168.70.21    00D0.BC41.758E           --                     Automatic
+192.168.70.22    0001.96D3.1CE1           --                     Automatic
+\end{lstlisting}
+
+\subsection{\code{show access-lists}}
+\begin{lstlisting}[title={\small\bfseries\color{golddark} R-BR1\# show access-lists}]
+Extended IP access list BRANCH-STUDENTS-IN
+    10 deny ip 192.168.70.0 0.0.0.255 192.168.10.0 0.0.0.255 (8 match(es))
+    20 permit tcp 192.168.70.0 0.0.0.255 host 192.168.50.10 eq www (10 match(es))
+    30 permit udp 192.168.70.0 0.0.0.255 host 192.168.50.10 eq domain (3 match(es))
+    40 permit tcp 192.168.70.0 0.0.0.255 host 192.168.50.10 eq domain
+    50 permit ip any any (24 match(es))
+\end{lstlisting}
+
+\subsection{\code{show running-config}}
+\begin{lstlisting}[title={\small\bfseries\color{golddark} R-BR1\# show running-config}]
+Building configuration...
+
+Current configuration : 1686 bytes
+!
+version 15.1
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+no service password-encryption
+!
+hostname R-BR1
+!
+ip dhcp excluded-address 192.168.60.1 192.168.60.20
+ip dhcp excluded-address 192.168.70.1 192.168.70.20
+!
+ip dhcp pool BRANCH-STAFF
+ network 192.168.60.0 255.255.255.0
+ default-router 192.168.60.1
+ dns-server 192.168.50.10
+ip dhcp pool BRANCH-STUDENTS
+ network 192.168.70.0 255.255.255.0
+ default-router 192.168.70.1
+ dns-server 192.168.50.10
+!
+ip cef
+no ipv6 cef
+!
+license udi pid CISCO2911/K9 sn FTX1524ZS5V-
+!
+spanning-tree mode pvst
+!
+interface GigabitEthernet0/0
+ no ip address
+ duplex auto
+ speed auto
+!
+interface GigabitEthernet0/0.60
+ encapsulation dot1Q 60
+ ip address 192.168.60.1 255.255.255.0
+!
+interface GigabitEthernet0/0.70
+ encapsulation dot1Q 70
+ ip address 192.168.70.1 255.255.255.0
+ ip access-group BRANCH-STUDENTS-IN in
+!
+interface GigabitEthernet0/1
+ ip address 10.0.0.2 255.255.255.252
+ duplex auto
+ speed auto
+!
+interface GigabitEthernet0/2
+ no ip address
+ duplex auto
+ speed auto
+ shutdown
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+router ospf 1
+ log-adjacency-changes
+ network 192.168.0.0 0.0.127.255 area 0
+ network 10.0.0.0 0.0.0.3 area 0
+!
+ip classless
+!
+ip flow-export version 9
+!
+ip access-list extended BRANCH-STUDENTS-IN
+ deny ip 192.168.70.0 0.0.0.255 192.168.10.0 0.0.0.255
+ permit tcp 192.168.70.0 0.0.0.255 host 192.168.50.10 eq www
+ permit udp 192.168.70.0 0.0.0.255 host 192.168.50.10 eq domain
+ permit tcp 192.168.70.0 0.0.0.255 host 192.168.50.10 eq domain
+ permit ip any any
+!
+line con 0
+!
+line aux 0
+!
+line vty 0 4
+ login
+!
+end
+\end{lstlisting}
+
+% ============================ R-ISP ============================
+\section{R-ISP (External ISP Router)}
+\goldrule
+
+\subsection{\code{show ip interface brief}}
+\begin{lstlisting}[title={\small\bfseries\color{golddark} R-ISP\# show ip interface brief}]
+Interface              IP-Address      OK? Method Status                Protocol
+GigabitEthernet0/0     203.0.113.1     YES manual up                    up
+GigabitEthernet0/1     198.51.100.1    YES manual up                    up
+GigabitEthernet0/2     unassigned      YES unset  administratively down down
+Vlan1                  unassigned      YES unset  administratively down down
+\end{lstlisting}
+
+\subsection{\code{show ip route}}
+\begin{lstlisting}[title={\small\bfseries\color{golddark} R-ISP\# show ip route}]
+     198.51.100.0/24 is variably subnetted, 2 subnets, 2 masks
+C       198.51.100.0/24 is directly connected, GigabitEthernet0/1
+L       198.51.100.1/32 is directly connected, GigabitEthernet0/1
+     203.0.113.0/24 is variably subnetted, 2 subnets, 2 masks
+C       203.0.113.0/30 is directly connected, GigabitEthernet0/0
+L       203.0.113.1/32 is directly connected, GigabitEthernet0/0
+\end{lstlisting}
+
+\subsection{\code{show running-config}}
+\begin{lstlisting}[title={\small\bfseries\color{golddark} R-ISP\# show running-config}]
+Building configuration...
+
+Current configuration : 721 bytes
+!
+version 15.1
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+no service password-encryption
+!
+hostname R-ISP
+!
+ip cef
+no ipv6 cef
+!
+license udi pid CISCO2911/K9 sn FTX15247JVW-
+!
+spanning-tree mode pvst
+!
+interface GigabitEthernet0/0
+ ip address 203.0.113.1 255.255.255.252
+ duplex auto
+ speed auto
+!
+interface GigabitEthernet0/1
+ ip address 198.51.100.1 255.255.255.0
+ duplex auto
+ speed auto
+!
+interface GigabitEthernet0/2
+ no ip address
+ duplex auto
+ speed auto
+ shutdown
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+ip classless
+!
+ip flow-export version 9
+!
+line con 0
+!
+line aux 0
+!
+line vty 0 4
+ login
+!
+end
+\end{lstlisting}
+
+% ============================ SW-HQ1 ============================
+\clearpage
+\section{SW-HQ1 (HQ Access Switch 1)}
+\goldrule
+
+\subsection{\code{show vlan brief}}
+\begin{lstlisting}[title={\small\bfseries\color{golddark} SW-HQ1\# show vlan brief}]
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    Fa0/6, Fa0/7, Fa0/8, Fa0/9
+                                                Fa0/10, Fa0/11, Fa0/12, Fa0/13
+                                                Fa0/14, Fa0/15, Fa0/16, Fa0/17
+                                                Fa0/18, Fa0/19, Fa0/20, Fa0/21
+                                                Fa0/22, Fa0/23, Fa0/24
+10   ADMIN                            active    Fa0/1, Fa0/2, Fa0/5
+20   ENGINEERING                      active    Fa0/3
+30   IT                               active    Fa0/4
+50   SERVERS                          active
+1002 fddi-default                     active
+1003 token-ring-default               active
+1004 fddinet-default                  active
+1005 trnet-default                    active
+\end{lstlisting}
+
+\subsection{\code{show interfaces trunk}}
+\begin{lstlisting}[title={\small\bfseries\color{golddark} SW-HQ1\# show interfaces trunk}]
+Port        Mode         Encapsulation  Status        Native vlan
+Gig0/1      on           802.1q         trunking      1
+Gig0/2      on           802.1q         trunking      1
+
+Port        Vlans allowed on trunk
+Gig0/1      1-1005
+Gig0/2      1-1005
+
+Port        Vlans allowed and active in management domain
+Gig0/1      1,10,20,30,50
+Gig0/2      1,10,20,30,50
+
+Port        Vlans in spanning tree forwarding state and not pruned
+Gig0/1      1,10,20,30,50
+Gig0/2      1,10,20,30,50
+\end{lstlisting}
+
+\subsection{\code{show mac address-table}}
+\begin{lstlisting}[title={\small\bfseries\color{golddark} SW-HQ1\# show mac address-table}]
+          Mac Address Table
+-------------------------------------------
+
+Vlan    Mac Address       Type        Ports
+----    -----------       --------    -----
+
+   1    0000.0c2b.5719    DYNAMIC     Gig0/2
+   1    0090.2b80.6001    DYNAMIC     Gig0/1
+  10    0090.2b80.6001    DYNAMIC     Gig0/1
+  20    0090.2b80.6001    DYNAMIC     Gig0/1
+  30    0090.2b80.6001    DYNAMIC     Gig0/1
+  50    0090.2b80.6001    DYNAMIC     Gig0/1
+\end{lstlisting}
+
+\subsection{\code{show running-config}}
+\begin{lstlisting}[title={\small\bfseries\color{golddark} SW-HQ1\# show running-config}]
+Building configuration...
+
+Current configuration : 1381 bytes
+!
+version 15.0
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+no service password-encryption
+!
+hostname SW-HQ1
+!
+spanning-tree mode pvst
+spanning-tree extend system-id
+!
+interface FastEthernet0/1
+ switchport access vlan 10
+ switchport mode access
+!
+interface FastEthernet0/2
+ switchport access vlan 10
+ switchport mode access
+!
+interface FastEthernet0/3
+ switchport access vlan 20
+ switchport mode access
+!
+interface FastEthernet0/4
+ switchport access vlan 30
+ switchport mode access
+!
+interface FastEthernet0/5
+ switchport access vlan 10
+ switchport mode access
+!
+interface FastEthernet0/6 - FastEthernet0/24 (default unused ports)
+!
+interface GigabitEthernet0/1
+ switchport mode trunk
+!
+interface GigabitEthernet0/2
+ switchport mode trunk
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+line con 0
+!
+line vty 0 4
+ login
+line vty 5 15
+ login
+!
+end
+\end{lstlisting}
+
+% ============================ SW-HQ2 ============================
+\section{SW-HQ2 (HQ Access Switch 2)}
+\goldrule
+
+\subsection{\code{show vlan brief}}
+\begin{lstlisting}[title={\small\bfseries\color{golddark} SW-HQ2\# show vlan brief}]
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    Fa0/5, Fa0/6, Fa0/7, Fa0/8
+                                                Fa0/9, Fa0/10, Fa0/11, Fa0/12
+                                                Fa0/13, Fa0/14, Fa0/15, Fa0/16
+                                                Fa0/17, Fa0/18, Fa0/19, Fa0/20
+                                                Fa0/21, Fa0/22, Fa0/23, Fa0/24
+                                                Gig0/2
+10   ADMIN                            active
+20   ENGINEERING                      active    Fa0/1
+30   IT                               active    Fa0/2, Fa0/3
+50   SERVERS                          active    Fa0/4
+1002 fddi-default                     active
+1003 token-ring-default               active
+1004 fddinet-default                  active
+1005 trnet-default                    active
+\end{lstlisting}
+
+\subsection{\code{show interfaces trunk}}
+\begin{lstlisting}[title={\small\bfseries\color{golddark} SW-HQ2\# show interfaces trunk}]
+Port        Mode         Encapsulation  Status        Native vlan
+Gig0/1      on           802.1q         trunking      1
+
+Port        Vlans allowed on trunk
+Gig0/1      1-1005
+
+Port        Vlans allowed and active in management domain
+Gig0/1      1,10,20,30,50
+
+Port        Vlans in spanning tree forwarding state and not pruned
+Gig0/1      1,10,20,30,50
+\end{lstlisting}
+
+\subsection{\code{show mac address-table}}
+\begin{lstlisting}[title={\small\bfseries\color{golddark} SW-HQ2\# show mac address-table}]
+          Mac Address Table
+-------------------------------------------
+
+Vlan    Mac Address       Type        Ports
+----    -----------       --------    -----
+
+   1    0002.4ab3.d61a    DYNAMIC     Gig0/1
+  10    0002.4ab3.d61a    DYNAMIC     Gig0/1
+  10    0090.2b80.6001    DYNAMIC     Gig0/1
+  20    0002.4ab3.d61a    DYNAMIC     Gig0/1
+  20    0090.2b80.6001    DYNAMIC     Gig0/1
+  30    0002.4ab3.d61a    DYNAMIC     Gig0/1
+  30    0090.2b80.6001    DYNAMIC     Gig0/1
+  50    0002.4ab3.d61a    DYNAMIC     Gig0/1
+  50    0090.2b80.6001    DYNAMIC     Gig0/1
+\end{lstlisting}
+
+\subsection{\code{show running-config}}
+\begin{lstlisting}[title={\small\bfseries\color{golddark} SW-HQ2\# show running-config}]
+Building configuration...
+
+Current configuration : 1307 bytes
+!
+version 15.0
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+no service password-encryption
+!
+hostname SW-HQ2
+!
+spanning-tree mode pvst
+spanning-tree extend system-id
+!
+interface FastEthernet0/1
+ switchport access vlan 20
+ switchport mode access
+!
+interface FastEthernet0/2
+ switchport access vlan 30
+ switchport mode access
+!
+interface FastEthernet0/3
+ switchport access vlan 30
+ switchport mode access
+!
+interface FastEthernet0/4
+ switchport access vlan 50
+ switchport mode access
+!
+interface FastEthernet0/5 - FastEthernet0/24 (default unused ports)
+!
+interface GigabitEthernet0/1
+ switchport mode trunk
+!
+interface GigabitEthernet0/2
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+line con 0
+!
+line vty 0 4
+ login
+line vty 5 15
+ login
+!
+end
+\end{lstlisting}
+
+% ============================ SW-BR1 ============================
+\section{SW-BR1 (Branch Access Switch 1)}
+\goldrule
+
+\subsection{\code{show vlan brief}}
+\begin{lstlisting}[title={\small\bfseries\color{golddark} SW-BR1\# show vlan brief}]
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    Fa0/3, Fa0/4, Fa0/5, Fa0/6
+                                                Fa0/7, Fa0/8, Fa0/9, Fa0/10
+                                                Fa0/11, Fa0/12, Fa0/13, Fa0/14
+                                                Fa0/15, Fa0/16, Fa0/17, Fa0/18
+                                                Fa0/19, Fa0/20, Fa0/21, Fa0/22
+                                                Fa0/23, Fa0/24
+60   BRANCH-STAFF                     active    Fa0/1, Fa0/2
+70   BRANCH-STUDENTS                  active
+1002 fddi-default                     active
+1003 token-ring-default               active
+1004 fddinet-default                  active
+1005 trnet-default                    active
+\end{lstlisting}
+
+\subsection{\code{show interfaces trunk}}
+\begin{lstlisting}[title={\small\bfseries\color{golddark} SW-BR1\# show interfaces trunk}]
+Port        Mode         Encapsulation  Status        Native vlan
+Gig0/1      on           802.1q         trunking      1
+Gig0/2      on           802.1q         trunking      1
+
+Port        Vlans allowed on trunk
+Gig0/1      1-1005
+Gig0/2      1-1005
+
+Port        Vlans allowed and active in management domain
+Gig0/1      1,60,70
+Gig0/2      1,60,70
+
+Port        Vlans in spanning tree forwarding state and not pruned
+Gig0/1      1,60,70
+Gig0/2      1,60,70
+\end{lstlisting}
+
+\subsection{\code{show mac address-table}}
+\begin{lstlisting}[title={\small\bfseries\color{golddark} SW-BR1\# show mac address-table}]
+          Mac Address Table
+-------------------------------------------
+
+Vlan    Mac Address       Type        Ports
+----    -----------       --------    -----
+
+   1    0001.c725.6719    DYNAMIC     Gig0/2
+   1    000b.be0c.a301    DYNAMIC     Gig0/1
+  60    000b.be0c.a301    DYNAMIC     Gig0/1
+  70    000b.be0c.a301    DYNAMIC     Gig0/1
+\end{lstlisting}
+
+\subsection{\code{show running-config}}
+\begin{lstlisting}[title={\small\bfseries\color{golddark} SW-BR1\# show running-config}]
+Building configuration...
+
+Current configuration : 1228 bytes
+!
+version 15.0
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+no service password-encryption
+!
+hostname SW-BR1
+!
+spanning-tree mode pvst
+spanning-tree extend system-id
+!
+interface FastEthernet0/1
+ switchport access vlan 60
+ switchport mode access
+!
+interface FastEthernet0/2
+ switchport access vlan 60
+ switchport mode access
+!
+interface FastEthernet0/3 - FastEthernet0/24 (default unused ports)
+!
+interface GigabitEthernet0/1
+ switchport mode trunk
+!
+interface GigabitEthernet0/2
+ switchport mode trunk
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+line con 0
+!
+line vty 0 4
+ login
+line vty 5 15
+ login
+!
+end
+\end{lstlisting}
+
+% ============================ SW-BR2 ============================
+\section{SW-BR2 (Branch Access Switch 2)}
+\goldrule
+
+\subsection{\code{show vlan brief}}
+\begin{lstlisting}[title={\small\bfseries\color{golddark} SW-BR2\# show vlan brief}]
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    Fa0/3, Fa0/4, Fa0/5, Fa0/6
+                                                Fa0/7, Fa0/8, Fa0/9, Fa0/10
+                                                Fa0/11, Fa0/12, Fa0/13, Fa0/14
+                                                Fa0/15, Fa0/16, Fa0/17, Fa0/18
+                                                Fa0/19, Fa0/20, Fa0/21, Fa0/22
+                                                Fa0/23, Fa0/24, Gig0/2
+60   BRANCH-STAFF                     active
+70   BRANCH-STUDENTS                  active    Fa0/1, Fa0/2
+1002 fddi-default                     active
+1003 token-ring-default               active
+1004 fddinet-default                  active
+1005 trnet-default                    active
+\end{lstlisting}
+
+\subsection{\code{show interfaces trunk}}
+\begin{lstlisting}[title={\small\bfseries\color{golddark} SW-BR2\# show interfaces trunk}]
+Port        Mode         Encapsulation  Status        Native vlan
+Gig0/1      on           802.1q         trunking      1
+
+Port        Vlans allowed on trunk
+Gig0/1      1-1005
+
+Port        Vlans allowed and active in management domain
+Gig0/1      1,60,70
+
+Port        Vlans in spanning tree forwarding state and not pruned
+Gig0/1      1,60,70
+\end{lstlisting}
+
+\subsection{\code{show mac address-table}}
+\begin{lstlisting}[title={\small\bfseries\color{golddark} SW-BR2\# show mac address-table}]
+          Mac Address Table
+-------------------------------------------
+
+Vlan    Mac Address       Type        Ports
+----    -----------       --------    -----
+
+   1    0050.0f37.261a    DYNAMIC     Gig0/1
+  60    000b.be0c.a301    DYNAMIC     Gig0/1
+  60    0050.0f37.261a    DYNAMIC     Gig0/1
+  70    000b.be0c.a301    DYNAMIC     Gig0/1
+  70    0050.0f37.261a    DYNAMIC     Gig0/1
+\end{lstlisting}
+
+\subsection{\code{show running-config}}
+\begin{lstlisting}[title={\small\bfseries\color{golddark} SW-BR2\# show running-config}]
+Building configuration...
+
+Current configuration : 1205 bytes
+!
+version 15.0
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+no service password-encryption
+!
+hostname SW-BR2
+!
+spanning-tree mode pvst
+spanning-tree extend system-id
+!
+interface FastEthernet0/1
+ switchport access vlan 70
+ switchport mode access
+!
+interface FastEthernet0/2
+ switchport access vlan 70
+ switchport mode access
+!
+interface FastEthernet0/3 - FastEthernet0/24 (default unused ports)
+!
+interface GigabitEthernet0/1
+ switchport mode trunk
+!
+interface GigabitEthernet0/2
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+line con 0
+!
+line vty 0 4
+ login
+line vty 5 15
+ login
+!
+end
+\end{lstlisting}
+
+\end{document}
