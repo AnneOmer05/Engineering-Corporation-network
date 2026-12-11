@@ -1,0 +1,882 @@
+\documentclass[11pt, a4paper]{article}
+
+\usepackage[a4paper, top=2.4cm, bottom=2.4cm, left=2.0cm, right=2.0cm, headheight=22pt]{geometry}
+\usepackage{fontspec}
+\usepackage[english, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{english}
+\babelfont{rm}{Noto Sans}
+
+\usepackage[table]{xcolor}
+\usepackage{array, longtable, booktabs}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{listings}
+\usepackage{needspace}
+\usepackage{tocloft}
+\usepackage{tikz}
+\usepackage{graphicx}
+\usetikzlibrary{calc}
+
+% ---------- Antique Gold & Warm Ivory Palette ----------
+\definecolor{ivory}{HTML}{FDFBF7}
+\definecolor{obsidian}{HTML}{241F19}
+\definecolor{coverbg}{HTML}{16130F}
+\definecolor{coverpanel}{HTML}{211C16}
+\definecolor{gold}{HTML}{B08427}
+\definecolor{golddark}{HTML}{7D5B14}
+\definecolor{goldlight}{HTML}{F0D796}
+\definecolor{goldtint}{HTML}{FAF5EA}
+\definecolor{ink}{HTML}{231F1A}
+\definecolor{muted}{HTML}{6B5E4C}
+\definecolor{rule}{HTML}{DFD2B6}
+\definecolor{rowalt}{HTML}{FAF6ED}
+\definecolor{codebg}{HTML}{F9F5EB}
+\definecolor{codefg}{HTML}{3B2A12}
+\definecolor{passfg}{HTML}{1E6B3B}
+\definecolor{failfg}{HTML}{9C2B22}
+\definecolor{tbdbg}{HTML}{F7E8E6}
+\definecolor{tbdfg}{HTML}{8A2424}
+
+\usepackage[colorlinks=true, linkcolor=golddark, urlcolor=golddark, citecolor=golddark,
+  bookmarksnumbered=true,
+  pdftitle={Engineering Corporation -- Enterprise Network Documentation},
+  pdfauthor={Group 12}]{hyperref}
+
+% ---------- Eye-Friendly Spacing & Page Background ----------
+\pagecolor{ivory}
+\AtBeginDocument{\color{ink}}
+\linespread{1.18}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{8pt}
+\raggedbottom
+\emergencystretch=3em
+\setcounter{tocdepth}{1}
+
+% ---------- Table of Contents Styling ----------
+\renewcommand{\contentsname}{Table of Contents}
+\renewcommand{\cfttoctitlefont}{\Large\bfseries\color{obsidian}}
+\renewcommand{\cftaftertoctitleskip}{10pt}
+\renewcommand{\cftsecfont}{\bfseries\color{ink}}
+\renewcommand{\cftsecpagefont}{\bfseries\color{golddark}}
+\renewcommand{\cftsecleader}{\color{rule}\cftdotfill{\cftdotsep}}
+\setlength{\cftbeforesecskip}{5pt}
+\setlength{\cftsecnumwidth}{2.2em}
+
+% ---------- Header & Footer ----------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{muted}Group 12 \textperiodcentered\ Engineering Corporation Network}
+\fancyhead[R]{\small\color{muted}\leftmark}
+\fancyfoot[C]{\small\color{muted}Page \thepage\ of \pageref{LastPage}}
+\renewcommand{\sectionmark}[1]{\markboth{\thesection\quad #1}{\thesection\quad #1}}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rule}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrulewidth}{0pt}
+
+% ---------- Lists ----------
+\setlist[itemize]{label=\textcolor{gold}{\textbullet}, leftmargin=1.5em, itemsep=5pt, topsep=4pt}
+
+% ---------- Listings (CLI Output Blocks) ----------
+\lstset{
+  basicstyle=\ttfamily\footnotesize\color{ink},
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{rule},
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  xleftmargin=6pt,
+  xrightmargin=6pt,
+  aboveskip=8pt,
+  belowskip=12pt
+}
+
+% ---------- Helpers ----------
+\newcommand{\code}[1]{\textcolor{codefg}{\texttt{#1}}}
+\newcommand{\ra}{$\rightarrow$}
+\newcommand{\hd}[1]{\textcolor{goldlight}{\bfseries #1}}
+\newcommand{\pass}{\textcolor{passfg}{\bfseries PASS}}
+\newcommand{\fail}{\textcolor{failfg}{\bfseries FAIL}}
+\newcommand{\tbd}[1][]{\colorbox{tbdbg}{\textcolor{tbdfg}{\scriptsize\bfseries [TBD\if\relax\detokenize{#1}\relax\else\ -- #1\fi]}}}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+% Tables are plain tabulars, so a table is never split across two pages.
+\providecommand{\endhead}{}
+\newenvironment{dtable}[1]{%
+  \par\vspace{4pt}\noindent
+  \begingroup\footnotesize
+  \renewcommand{\arraystretch}{1.35}
+  \setlength{\tabcolsep}{3.5pt}
+  \arrayrulecolor{rule}
+  \rowcolors{2}{white}{rowalt}
+  \begin{tabular}{#1}}%
+  {\bottomrule\end{tabular}\endgroup\par\vspace{6pt}}
+
+% Keep a subsection heading together with the content that follows it.
+\let\oldsubsection\subsection
+\renewcommand{\subsection}{\needspace{9\baselineskip}\oldsubsection}
+
+\newcommand{\shotbox}[2]{%
+  \par\vspace{6pt}%
+  \noindent\begin{minipage}{\textwidth}
+  \begin{center}
+  \IfFileExists{#1}{%
+    \fcolorbox{gold}{white}{\includegraphics[width=0.95\textwidth,height=0.6\textheight,keepaspectratio]{#1}}\\[8pt]
+  }{%
+    \setlength{\fboxsep}{8pt}%
+    \fcolorbox{gold}{goldtint}{%
+      \parbox{0.92\textwidth}{\centering\vspace{0.45cm}
+        {\color{golddark}\bfseries\normalsize Screenshot Placeholder}\\[4pt]
+        {\color{muted}\small\texttt{\detokenize{#1}}}\vspace{0.45cm}}}\\[8pt]
+  }%
+  {\small\itshape\color{muted}#2}
+  \end{center}
+  \end{minipage}\par
+  \vspace{6pt}}
+\newcommand{\goldrule}{{\setlength{\parskip}{0pt}\par\nobreak\vspace{-12pt}\noindent\textcolor{gold}{\rule{\textwidth}{0.9pt}}\par\nobreak\vspace{6pt}}}
+
+\begin{document}
+
+% ============================ COVER PAGE ============================
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture, overlay]
+  % Full-bleed deep obsidian background
+  \fill[coverbg] (current page.south west) rectangle (current page.north east);
+
+  % Outer gold architectural border with notched art-deco corners
+  \draw[gold, line width=1.1pt]
+    ($(current page.north west)+(1.5cm,-1.1cm)$) --
+    ($(current page.north east)+(-1.5cm,-1.1cm)$) --
+    ($(current page.north east)+(-1.5cm,-1.5cm)$) --
+    ($(current page.north east)+(-1.1cm,-1.5cm)$) --
+    ($(current page.south east)+(-1.1cm,1.5cm)$) --
+    ($(current page.south east)+(-1.5cm,1.5cm)$) --
+    ($(current page.south east)+(-1.5cm,1.1cm)$) --
+    ($(current page.south west)+(1.5cm,1.1cm)$) --
+    ($(current page.south west)+(1.5cm,1.5cm)$) --
+    ($(current page.south west)+(1.1cm,1.5cm)$) --
+    ($(current page.north west)+(1.1cm,-1.5cm)$) --
+    ($(current page.north west)+(1.5cm,-1.5cm)$) -- cycle;
+
+  % Subtle inner accent corner brackets
+  \draw[gold!50, line width=0.5pt]
+    ($(current page.north west)+(1.35cm,-2.3cm)$) --
+    ($(current page.north west)+(1.35cm,-1.35cm)$) --
+    ($(current page.north west)+(2.3cm,-1.35cm)$);
+  \draw[gold!50, line width=0.5pt]
+    ($(current page.north east)+(-1.35cm,-2.3cm)$) --
+    ($(current page.north east)+(-1.35cm,-1.35cm)$) --
+    ($(current page.north east)+(-2.3cm,-1.35cm)$);
+  \draw[gold!50, line width=0.5pt]
+    ($(current page.south west)+(1.35cm,2.3cm)$) --
+    ($(current page.south west)+(1.35cm,1.35cm)$) --
+    ($(current page.south west)+(2.3cm,1.35cm)$);
+  \draw[gold!50, line width=0.5pt]
+    ($(current page.south east)+(-1.35cm,2.3cm)$) --
+    ($(current page.south east)+(-1.35cm,1.35cm)$) --
+    ($(current page.south east)+(-2.3cm,1.35cm)$);
+
+  % Top institution header
+  \node[anchor=north west, inner sep=0, text width=15cm]
+    at ($(current page.north west)+(2.2cm,-2.3cm)$) {%
+      {\normalsize\bfseries\color{gold} ENGINEERING CORPORATION}\\[4pt]
+      {\footnotesize\color{goldlight!75} FACULTY OF ENGINEERING \textperiodcentered\ CAIRO UNIVERSITY}%
+    };
+
+  % Main Title Block
+  \node[anchor=north west, inner sep=0, text width=15.5cm]
+    at ($(current page.north west)+(2.2cm,-4.4cm)$) {%
+      {\fontsize{36}{42}\selectfont\bfseries\color{white} Enterprise Network\\[4pt] Documentation}\\[14pt]
+      {\color{gold}\rule{3.2cm}{2pt}}\\[14pt]
+      {\large\itshape\color{goldlight!90} Design \textperiodcentered\ Configuration \textperiodcentered\ Verification \textperiodcentered\ Testing}%
+    };
+
+  % Creative Centerpiece: Cybernetic Network Octopus & Topology Emblem
+  \begin{scope}[shift={($(current page.center)+(0,-2.6cm)$)}]
+    % Subtle ambient concentric rings behind the core
+    \draw[gold, opacity=0.10, line width=0.6pt] (0,0.4) circle (3.4cm);
+    \draw[gold, opacity=0.08, line width=0.5pt, dashed] (0,0.4) circle (5.1cm);
+
+    % Left Router Emblem & Circuit Traces
+    \begin{scope}[shift={(-5.4,1.2)}]
+      \draw[gold, opacity=0.45, line width=0.7pt] (-1.2,0) -- (1.2,0) (0,-1.2) -- (0,1.2);
+      \fill[gold, opacity=0.7] (-1.2,0) circle (0.08) (1.2,0) circle (0.08) (0,1.2) circle (0.08) (0,-1.2) circle (0.08);
+      \fill[coverbg] (0,0) circle (0.68cm);
+      \draw[gold, line width=1pt] (0,0) circle (0.68cm);
+      \draw[goldlight, line width=0.9pt, <->] (-0.38,-0.38) -- (0.38,0.38);
+      \draw[goldlight, line width=0.9pt, <->] (-0.38,0.38) -- (0.38,-0.38);
+    \end{scope}
+
+    % Right Switch Emblem & Circuit Traces
+    \begin{scope}[shift={(5.4,-0.2)}]
+      \draw[gold, opacity=0.45, line width=0.7pt] (-1.3,0) -- (1.3,0) (0,-1.3) -- (0,1.3) (-0.9,0.9) -- (0.9,-0.9) (-0.9,-0.9) -- (0.9,0.9);
+      \foreach \a in {0,45,90,135,180,225,270,315} {
+        \fill[coverbg] (\a:1.35cm) circle (0.1cm);
+        \draw[gold, line width=0.7pt] (\a:1.35cm) circle (0.1cm);
+      }
+      \fill[coverbg] (0,0) circle (0.68cm);
+      \draw[gold, line width=1pt] (0,0) circle (0.68cm);
+      \draw[goldlight, line width=0.9pt, ->] (-0.35,0.22) -- (0.35,0.22);
+      \draw[goldlight, line width=0.9pt, <-] (-0.35,-0.22) -- (0.35,-0.22);
+    \end{scope}
+
+    % Bottom Server / Firewall Mini-Node
+    \begin{scope}[shift={(1.8,-4.5)}]
+      \draw[gold, opacity=0.45, line width=0.7pt] (0,0.45) -- (0,1.3) -- (1.4,2.2);
+      \draw[gold, opacity=0.45, line width=0.7pt] (0.6,0) -- (1.5,0);
+      \fill[gold, opacity=0.75] (1.5,0) circle (0.08);
+      \fill[coverpanel] (-0.65,-0.38) rectangle (0.65,0.38);
+      \draw[gold, line width=0.9pt, rounded corners=2pt] (-0.65,-0.38) rectangle (0.65,0.38);
+      \draw[goldlight, line width=0.6pt] (-0.42,0.12) -- (0.42,0.12);
+      \fill[goldlight] (-0.35,-0.14) circle (0.05) (-0.15,-0.14) circle (0.05) (0.35,-0.14) circle (0.05);
+    \end{scope}
+
+    % 8 Flowing Ethernet Cable Tentacles (thick obsidian cable + gold highlight)
+    % Tentacle 1 (upper left)
+    \draw[coverpanel, line width=6pt, line cap=round] (-0.6,0.2) .. controls (-2.0,-0.4) and (-2.4,1.2) .. (-3.6,2.2);
+    \draw[gold, line width=1.2pt, line cap=round] (-0.6,0.2) .. controls (-2.0,-0.4) and (-2.4,1.2) .. (-3.6,2.2);
+    % Tentacle 2 (mid-left)
+    \draw[coverpanel, line width=6.5pt, line cap=round] (-0.8,-0.2) .. controls (-2.6,-0.8) and (-3.8,-1.2) .. (-5.3,-2.5);
+    \draw[gold, line width=1.3pt, line cap=round] (-0.8,-0.2) .. controls (-2.6,-0.8) and (-3.8,-1.2) .. (-5.3,-2.5);
+    % Tentacle 3 (lower-left)
+    \draw[coverpanel, line width=6pt, line cap=round] (-0.5,-0.6) .. controls (-1.8,-1.6) and (-3.2,-2.2) .. (-3.9,-3.8);
+    \draw[gold, line width=1.2pt, line cap=round] (-0.5,-0.6) .. controls (-1.8,-1.6) and (-3.2,-2.2) .. (-3.9,-3.8);
+    % Tentacle 4 (bottom-center-left)
+    \draw[coverpanel, line width=5.5pt, line cap=round] (-0.2,-0.8) .. controls (-1.0,-2.4) and (-1.8,-3.2) .. (-0.9,-4.6);
+    \draw[gold, line width=1.1pt, line cap=round] (-0.2,-0.8) .. controls (-1.0,-2.4) and (-1.8,-3.2) .. (-0.9,-4.6);
+    % Tentacle 5 (bottom-right)
+    \draw[coverpanel, line width=5.5pt, line cap=round] (0.4,-0.8) .. controls (1.2,-2.2) and (2.2,-3.2) .. (3.8,-3.4);
+    \draw[gold, line width=1.1pt, line cap=round] (0.4,-0.8) .. controls (1.2,-2.2) and (2.2,-3.2) .. (3.8,-3.4);
+    % Tentacle 6 (mid-lower-right)
+    \draw[coverpanel, line width=6.5pt, line cap=round] (0.7,-0.4) .. controls (2.2,-1.6) and (3.6,-1.1) .. (5.0,-2.2);
+    \draw[gold, line width=1.3pt, line cap=round] (0.7,-0.4) .. controls (2.2,-1.6) and (3.6,-1.1) .. (5.0,-2.2);
+    % Tentacle 7 (upper-mid-right)
+    \draw[coverpanel, line width=6pt, line cap=round] (0.8,0.1) .. controls (2.5,-0.2) and (3.1,1.1) .. (4.3,2.0);
+    \draw[gold, line width=1.2pt, line cap=round] (0.8,0.1) .. controls (2.5,-0.2) and (3.1,1.1) .. (4.3,2.0);
+    % Tentacle 8 (top-right)
+    \draw[coverpanel, line width=5.5pt, line cap=round] (0.5,0.5) .. controls (1.8,0.8) and (2.4,2.4) .. (3.9,3.1);
+    \draw[gold, line width=1.1pt, line cap=round] (0.5,0.5) .. controls (1.8,0.8) and (2.4,2.4) .. (3.9,3.1);
+
+    % Golden RJ45 Ethernet Connectors at the ends of tentacles
+    \foreach \x/\y/\ang in {
+      -3.6/2.2/140,
+      -5.3/-2.5/-135,
+      -3.9/-3.8/-115,
+      -0.9/-4.6/-55,
+      3.8/-3.4/-10,
+      5.0/-2.2/-35,
+      4.3/2.0/35,
+      3.9/3.1/25
+    } {
+      \begin{scope}[shift={(\x,\y)}, rotate=\ang]
+        \fill[gold!85] (-0.18,-0.16) rectangle (0.28,0.16);
+        \draw[goldlight, line width=0.7pt] (-0.18,-0.16) rectangle (0.28,0.16);
+        \fill[goldlight] (0.28,-0.12) rectangle (0.46,0.12);
+        \draw[coverbg, line width=0.45pt] (0.32,-0.08) -- (0.44,-0.08) (0.32,0) -- (0.44,0) (0.32,0.08) -- (0.44,0.08);
+        % Signal sparks on select plugs
+        \draw[goldlight, opacity=0.65, line width=0.5pt] (0.52,0) -- (0.82,0) (0.50,0.08) -- (0.76,0.22) (0.50,-0.08) -- (0.76,-0.22);
+      \end{scope}
+    }
+
+    % Cybernetic Octopus Head / Core Router Dome
+    \fill[coverpanel] (0,1.2) ellipse (1.55cm and 1.85cm);
+    \draw[gold, line width=1.6pt] (0,1.2) ellipse (1.55cm and 1.85cm);
+    \draw[goldlight, opacity=0.55, line width=0.6pt] (0,1.35) ellipse (1.28cm and 1.52cm);
+
+    % Geometric circuit traces on the dome
+    \draw[gold, line width=0.85pt] (0,3.05) -- (0,2.2) -- (-0.45,1.75) -- (-0.45,0.95);
+    \draw[gold, line width=0.85pt] (0,2.2) -- (0.45,1.75) -- (0.45,0.95);
+    \draw[gold!75, line width=0.7pt] (-0.85,2.55) -- (-0.85,1.65) -- (-1.15,1.35);
+    \draw[gold!75, line width=0.7pt] (0.85,2.55) -- (0.85,1.65) -- (1.15,1.35);
+    \fill[goldlight] (0,2.2) circle (0.07) (-0.45,1.75) circle (0.06) (0.45,1.75) circle (0.06);
+
+    % Glowing golden cybernetic eyes
+    \fill[coverbg] (-0.65,0.35) ellipse (0.44cm and 0.30cm);
+    \fill[coverbg] (0.65,0.35) ellipse (0.44cm and 0.30cm);
+    \draw[gold, line width=1.1pt] (-0.65,0.35) ellipse (0.44cm and 0.30cm);
+    \draw[gold, line width=1.1pt] (0.65,0.35) ellipse (0.44cm and 0.30cm);
+    \fill[goldlight] (-0.62,0.35) ellipse (0.20cm and 0.13cm);
+    \fill[goldlight] (0.62,0.35) ellipse (0.20cm and 0.13cm);
+    \fill[coverbg] (-0.62,0.35) circle (0.06cm);
+    \fill[coverbg] (0.62,0.35) circle (0.06cm);
+
+    % Lower collar / tentacle crown
+    \draw[gold, line width=1.2pt] (-1.05,-0.25) .. controls (-0.4,-0.65) and (0.4,-0.65) .. (1.05,-0.25);
+  \end{scope}
+
+  % Bottom footer rule & metadata line inside frame
+  \draw[gold, line width=0.7pt]
+    ($(current page.south west)+(2.2cm,2.75cm)$) --
+    ($(current page.south east)+(-2.2cm,2.75cm)$);
+
+  \node[anchor=south, inner sep=0, text width=16.6cm, align=center]
+    at ($(current page.south)+(0,1.95cm)$) {%
+      {\small\color{goldlight} Computer Networks (CMPS301) \quad\textcolor{gold}{|}\quad Group 12 \quad\textcolor{gold}{|}\quad Cisco Packet Tracer 9.0}%
+    };
+\end{tikzpicture}
+\null
+\end{titlepage}
+
+% ============================ PAGE 2: TABLE OF CONTENTS ============================
+\clearpage
+\thispagestyle{plain}
+{\setlength{\parskip}{0pt}\tableofcontents}
+\clearpage
+
+% ============================ 1. GROUP MEMBERS ============================
+\needspace{6\baselineskip}
+\section{Group Members}\label{sec:members}
+\goldrule
+The team members and the role each of them took in the project are listed below.
+
+\begin{dtable}{C{0.8cm}L{4.2cm}C{2.2cm}L{8.4cm}}
+\rowcolor{obsidian}\hd{\#} & \hd{Student Name} & \hd{Student ID} & \hd{Role \& Responsibilities} \\
+1 & Ali Tharwat Ali Ahmed & \code{91240474} & \textbf{Network Infrastructure Engineer} -- Physical topology, switches, VLANs, access ports, 802.1Q trunking \\
+2 & Anne Omer Ali & \code{91241299} & \textbf{Routing Engineer} -- Routers, Router-on-a-Stick, WAN \code{/30} links, OSPF Area~0, default routing \\
+3 & Ahmed Essam & \code{91240101} & \textbf{Network Services Engineer} -- DHCP pools \& exclusions, DNS, HTTP servers, NAT/PAT overload \\
+4 & Alaa Tarek & \code{91240162} & \textbf{Network Security \& Testing Engineer} -- Extended ACLs, connectivity testing, troubleshooting \\
+\end{dtable}
+
+% ============================ 2. NETWORK DIAGRAM ============================
+\needspace{14\baselineskip}
+\section{Network Diagram}\label{sec:diagram}
+\goldrule
+The network was built in Cisco Packet Tracer 9.0 from the 22 devices required by the assignment. Every device carries its mandatory hostname and is cabled as shown in Figure~1: copper straight-through cables connect switches to end devices and gateway routers, while copper cross-over cables link like-to-like devices (router-to-router WAN links, switch-to-switch trunks, and \code{R-ISP} to \code{INTERNET-SERVER}).
+
+The topology is hierarchical. \code{R-HQ2} is the edge router between the internal network and the ISP, while \code{R-HQ1} and \code{R-BR1} are the gateways of the HQ and Branch sites.
+
+\subsection{Packet Tracer Logical Topology}
+\shotbox{screenshots/01_topology.png}{Figure 1: Complete Cisco Packet Tracer logical topology of Engineering Corporation.}
+
+\subsection{Core Physical Connections}
+The table lists the router and switch interconnects. The end-device connections are given with the port assignments in Section~\ref{sec:vlan}.
+
+\begin{dtable}{L{2.5cm}L{2.1cm}C{1.3cm}L{3.1cm}C{1.3cm}L{4.7cm}}
+\rowcolor{obsidian}\hd{Link} & \hd{Device A} & \hd{Intf A} & \hd{Device B} & \hd{Intf B} & \hd{Purpose / Subnet} \\
+External LAN   & \code{R-ISP}  & \code{G0/1} & \code{INTERNET-SERVER} & \code{Fa0}  & \code{198.51.100.0/24} \\
+ISP Uplink     & \code{R-HQ2}  & \code{G0/2} & \code{R-ISP}           & \code{G0/0} & \code{203.0.113.0/30} \\
+HQ WAN         & \code{R-HQ1}  & \code{G0/1} & \code{R-HQ2}           & \code{G0/0} & \code{10.0.0.4/30} \\
+Branch WAN     & \code{R-HQ2}  & \code{G0/1} & \code{R-BR1}           & \code{G0/1} & \code{10.0.0.0/30} \\
+HQ Trunk 1     & \code{R-HQ1}  & \code{G0/0} & \code{SW-HQ1}          & \code{G0/1} & 802.1Q Trunk (VLANs 10, 20, 30, 50) \\
+HQ Trunk 2     & \code{SW-HQ1} & \code{G0/2} & \code{SW-HQ2}          & \code{G0/1} & 802.1Q Trunk (VLANs 10, 20, 30, 50) \\
+Branch Trunk 1 & \code{R-BR1}  & \code{G0/0} & \code{SW-BR1}          & \code{G0/1} & 802.1Q Trunk (VLANs 60, 70) \\
+Branch Trunk 2 & \code{SW-BR1} & \code{G0/2} & \code{SW-BR2}          & \code{G0/1} & 802.1Q Trunk (VLANs 60, 70) \\
+\end{dtable}
+
+% ============================ 3. DEVICE LIST ============================
+\needspace{14\baselineskip}
+\section{Device List}\label{sec:devices}
+\goldrule
+The network contains 22 devices: four Cisco 2911 routers (three internal and one ISP router), four Cisco 2960 switches, eleven PC-PT clients, and three Server-PT servers. The table gives the hostnames and the role of each device group.
+
+\begin{dtable}{L{2.5cm}C{1.0cm}L{2.2cm}L{4.3cm}L{5.2cm}}
+\rowcolor{obsidian}\hd{Device Type} & \hd{Qty} & \hd{Model} & \hd{Hostnames} & \hd{Function} \\
+Internal Routers & 3 & Cisco 2911 & \code{R-HQ1}, \code{R-HQ2}, \code{R-BR1} & Inter-VLAN routing, DHCP, OSPF Area~0, ACLs, WAN \& NAT/PAT edge (\code{R-HQ2}) \\
+ISP Router & 1 & Cisco 2911 & \code{R-ISP} & External ISP router (excluded from internal OSPF) \\
+Switches & 4 & Cisco 2960 & \code{SW-HQ1}, \code{SW-HQ2}, \code{SW-BR1}, \code{SW-BR2} & Layer~2 VLAN segmentation, access ports, 802.1Q trunks \\
+Client PCs & 11 & PC-PT & \code{HQ-PC1}--\code{HQ-PC7}, \code{BR-PC1}--\code{BR-PC4} & Department workstations configured via DHCP \\
+Internal Servers & 2 & Server-PT & \code{DNS-WEB}, \code{ADMIN-WEB} & Internal DNS/HTTP (\code{192.168.50.10}) and Admin HTTP (\code{192.168.10.10}) \\
+External Server & 1 & Server-PT & \code{INTERNET-SERVER} & External Internet HTTP server (\code{198.51.100.10}) \\
+\rowcolor{goldtint}\textbf{Total} & \textbf{22} & -- & -- & \textbf{Complete Enterprise + ISP Topology} \\
+\end{dtable}
+
+% ============================ 4. IP ADDRESSING ============================
+\needspace{14\baselineskip}
+\section{IP Addressing Table}\label{sec:ip}
+\goldrule
+Each department uses its own \code{/24} subnet (\code{192.168.X.0/24}, where \code{X} is the VLAN ID), and the router takes \code{.1} as the default gateway. The two internal point-to-point WAN links use \code{/30} subnets: \code{10.0.0.0/30} for the Branch link and \code{10.0.0.4/30} for the HQ link. The ISP uplink uses \code{203.0.113.0/30}, and the external server LAN uses \code{198.51.100.0/24}.
+
+The servers have static addresses ending in \code{.10}. The client PCs use DHCP, and addresses \code{.1}--\code{.20} of each client subnet are reserved, so the dynamic range starts at \code{.21}.
+
+\subsection{WAN \& External Links}
+\begin{dtable}{L{2.4cm}L{3.0cm}L{2.1cm}C{1.2cm}L{2.9cm}L{3.2cm}}
+\rowcolor{obsidian}\hd{Segment} & \hd{Subnet} & \hd{Device} & \hd{Intf} & \hd{IP Address} & \hd{Mask} \\
+HQ WAN       & \code{10.0.0.4/30}     & \code{R-HQ1} & \code{G0/1} & \code{10.0.0.5}     & \code{255.255.255.252} \\
+HQ WAN       & \code{10.0.0.4/30}     & \code{R-HQ2} & \code{G0/0} & \code{10.0.0.6}     & \code{255.255.255.252} \\
+Branch WAN   & \code{10.0.0.0/30}     & \code{R-HQ2} & \code{G0/1} & \code{10.0.0.1}     & \code{255.255.255.252} \\
+Branch WAN   & \code{10.0.0.0/30}     & \code{R-BR1} & \code{G0/1} & \code{10.0.0.2}     & \code{255.255.255.252} \\
+ISP Uplink   & \code{203.0.113.0/30}  & \code{R-ISP} & \code{G0/0} & \code{203.0.113.1}  & \code{255.255.255.252} \\
+ISP Uplink   & \code{203.0.113.0/30}  & \code{R-HQ2} & \code{G0/2} & \code{203.0.113.2}  & \code{255.255.255.252} \\
+External LAN & \code{198.51.100.0/24} & \code{R-ISP} & \code{G0/1} & \code{198.51.100.1} & \code{255.255.255.0} \\
+\end{dtable}
+
+\subsection{Servers (Static IPv4)}
+\begin{dtable}{L{2.9cm}L{2.5cm}L{2.5cm}L{2.6cm}L{2.2cm}L{2.2cm}}
+\rowcolor{obsidian}\hd{Hostname} & \hd{VLAN} & \hd{IP Address} & \hd{Mask} & \hd{Gateway} & \hd{DNS Server} \\
+\code{ADMIN-WEB}       & 10 (\code{ADMIN})   & \code{192.168.10.10} & \code{255.255.255.0} & \code{192.168.10.1}  & \code{192.168.50.10} \\
+\code{DNS-WEB}         & 50 (\code{SERVERS}) & \code{192.168.50.10} & \code{255.255.255.0} & \code{192.168.50.1}  & \code{192.168.50.10} \\
+\code{INTERNET-SERVER} & External            & \code{198.51.100.10} & \code{255.255.255.0} & \code{198.51.100.1}  & N/A \\
+\end{dtable}
+
+\subsection{Client PCs (Dynamic DHCP -- \code{.1}--\code{.20} Reserved)}
+Every client PC receives its IPv4 settings by DHCP from the pool of its local router (dynamic range \code{.21}--\code{.254}). The leases below are the addresses reported by \code{ipconfig /all} on each PC.
+
+\begin{dtable}{L{1.9cm}L{3.6cm}C{1.4cm}L{3.2cm}L{2.2cm}L{2.4cm}}
+\rowcolor{obsidian}\hd{Device} & \hd{VLAN} & \hd{Method} & \hd{Assigned IPv4 (\texttt{/24})} & \hd{Gateway} & \hd{DNS Server} \\
+\code{HQ-PC1} & 10 (\code{ADMIN})           & DHCP & \code{192.168.10.21} & \code{192.168.10.1} & \code{192.168.50.10} \\
+\code{HQ-PC2} & 10 (\code{ADMIN})           & DHCP & \code{192.168.10.22} & \code{192.168.10.1} & \code{192.168.50.10} \\
+\code{HQ-PC3} & 20 (\code{ENGINEERING})     & DHCP & \code{192.168.20.21} & \code{192.168.20.1} & \code{192.168.50.10} \\
+\code{HQ-PC5} & 20 (\code{ENGINEERING})     & DHCP & \code{192.168.20.22} & \code{192.168.20.1} & \code{192.168.50.10} \\
+\code{HQ-PC4} & 30 (\code{IT})              & DHCP & \code{192.168.30.23} & \code{192.168.30.1} & \code{192.168.50.10} \\
+\code{HQ-PC6} & 30 (\code{IT})              & DHCP & \code{192.168.30.22} & \code{192.168.30.1} & \code{192.168.50.10} \\
+\code{HQ-PC7} & 30 (\code{IT})              & DHCP & \code{192.168.30.21} & \code{192.168.30.1} & \code{192.168.50.10} \\
+\code{BR-PC1} & 60 (\code{BRANCH-STAFF})    & DHCP & \code{192.168.60.22} & \code{192.168.60.1} & \code{192.168.50.10} \\
+\code{BR-PC2} & 60 (\code{BRANCH-STAFF})    & DHCP & \code{192.168.60.21} & \code{192.168.60.1} & \code{192.168.50.10} \\
+\code{BR-PC3} & 70 (\code{BRANCH-STUDENTS}) & DHCP & \code{192.168.70.21} & \code{192.168.70.1} & \code{192.168.50.10} \\
+\code{BR-PC4} & 70 (\code{BRANCH-STUDENTS}) & DHCP & \code{192.168.70.22} & \code{192.168.70.1} & \code{192.168.50.10} \\
+\end{dtable}
+
+% ============================ 5. VLAN TABLE ============================
+\needspace{14\baselineskip}
+\section{VLAN Table}\label{sec:vlan}
+\goldrule
+The six required VLANs exist on the switches that use them: VLANs 10, 20, 30, and 50 at HQ, and VLANs 60 and 70 at the Branch. PC and server ports are access ports in their department VLAN, and the switch-to-router and switch-to-switch links are 802.1Q trunks with VLAN~1 as the native VLAN. The assignments are checked with \code{show vlan brief} and \code{show interfaces trunk}.
+
+VLAN~50 is also defined on \code{SW-HQ1}, although no server is attached to that switch, because the trunk between the HQ switches carries the \code{SERVERS} traffic of \code{DNS-WEB} (on \code{SW-HQ2}) toward \code{R-HQ1}.
+
+\subsection{VLAN Allocation}
+\begin{dtable}{C{1.3cm}L{3.1cm}L{1.5cm}L{2.9cm}L{2.4cm}L{3.7cm}}
+\rowcolor{obsidian}\hd{VLAN ID} & \hd{Name} & \hd{Site} & \hd{Subnet} & \hd{Gateway} & \hd{Router Subinterface} \\
+\textbf{10} & \code{ADMIN}           & HQ     & \code{192.168.10.0/24} & \code{192.168.10.1} & \code{R-HQ1 G0/0.10} \\
+\textbf{20} & \code{ENGINEERING}     & HQ     & \code{192.168.20.0/24} & \code{192.168.20.1} & \code{R-HQ1 G0/0.20} \\
+\textbf{30} & \code{IT}              & HQ     & \code{192.168.30.0/24} & \code{192.168.30.1} & \code{R-HQ1 G0/0.30} \\
+\textbf{50} & \code{SERVERS}         & HQ     & \code{192.168.50.0/24} & \code{192.168.50.1} & \code{R-HQ1 G0/0.50} \\
+\textbf{60} & \code{BRANCH-STAFF}    & Branch & \code{192.168.60.0/24} & \code{192.168.60.1} & \code{R-BR1 G0/0.60} \\
+\textbf{70} & \code{BRANCH-STUDENTS} & Branch & \code{192.168.70.0/24} & \code{192.168.70.1} & \code{R-BR1 G0/0.70} \\
+\end{dtable}
+
+\subsection{Switch Port Assignments \& 802.1Q Trunks -- Headquarters}\label{sec:ports-hq}
+Port assignments on \code{SW-HQ1} and \code{SW-HQ2}, as shown by \code{show vlan brief} and \code{show interfaces trunk}:
+
+\begin{dtable}{L{2.1cm}C{1.5cm}L{2.6cm}L{5.0cm}L{3.8cm}}
+\rowcolor{obsidian}\hd{Switch} & \hd{Port} & \hd{Mode} & \hd{VLAN(s)} & \hd{Connected Device} \\
+\code{SW-HQ1} & \code{Fa0/1} & Access & 10 (\code{ADMIN}) & \code{HQ-PC1} \\
+\code{SW-HQ1} & \code{Fa0/2} & Access & 10 (\code{ADMIN}) & \code{HQ-PC2} \\
+\code{SW-HQ1} & \code{Fa0/3} & Access & 20 (\code{ENGINEERING}) & \code{HQ-PC3} \\
+\code{SW-HQ1} & \code{Fa0/4} & Access & 30 (\code{IT}) & \code{HQ-PC4} \\
+\code{SW-HQ1} & \code{Fa0/5} & Access & 10 (\code{ADMIN}) & \code{ADMIN-WEB} \\
+\code{SW-HQ1} & \code{G0/1}  & Trunk (802.1Q) & Active: \code{1, 10, 20, 30, 50} (Native: \code{1}) & \code{R-HQ1 G0/0} \\
+\code{SW-HQ1} & \code{G0/2}  & Trunk (802.1Q) & Active: \code{1, 10, 20, 30, 50} (Native: \code{1}) & \code{SW-HQ2 G0/1} \\
+\code{SW-HQ2} & \code{Fa0/1} & Access & 20 (\code{ENGINEERING}) & \code{HQ-PC5} \\
+\code{SW-HQ2} & \code{Fa0/2} & Access & 30 (\code{IT}) & \code{HQ-PC6} \\
+\code{SW-HQ2} & \code{Fa0/3} & Access & 30 (\code{IT}) & \code{HQ-PC7} \\
+\code{SW-HQ2} & \code{Fa0/4} & Access & 50 (\code{SERVERS}) & \code{DNS-WEB} \\
+\code{SW-HQ2} & \code{G0/1}  & Trunk (802.1Q) & Active: \code{1, 10, 20, 30, 50} (Native: \code{1}) & \code{SW-HQ1 G0/2} \\
+\end{dtable}
+
+\subsection{Switch Port Assignments \& 802.1Q Trunks -- Branch Office}\label{sec:ports-br}
+Port assignments on \code{SW-BR1} and \code{SW-BR2}, as shown by \code{show vlan brief} and \code{show interfaces trunk}:
+
+\begin{dtable}{L{2.1cm}C{1.5cm}L{2.6cm}L{5.0cm}L{3.8cm}}
+\rowcolor{obsidian}\hd{Switch} & \hd{Port} & \hd{Mode} & \hd{VLAN(s)} & \hd{Connected Device} \\
+\code{SW-BR1} & \code{Fa0/1} & Access & 60 (\code{BRANCH-STAFF}) & \code{BR-PC1} \\
+\code{SW-BR1} & \code{Fa0/2} & Access & 60 (\code{BRANCH-STAFF}) & \code{BR-PC2} \\
+\code{SW-BR1} & \code{G0/1}  & Trunk (802.1Q) & Active: \code{1, 60, 70} (Native: \code{1}) & \code{R-BR1 G0/0} \\
+\code{SW-BR1} & \code{G0/2}  & Trunk (802.1Q) & Active: \code{1, 60, 70} (Native: \code{1}) & \code{SW-BR2 G0/1} \\
+\code{SW-BR2} & \code{Fa0/1} & Access & 70 (\code{BRANCH-STUDENTS}) & \code{BR-PC3} \\
+\code{SW-BR2} & \code{Fa0/2} & Access & 70 (\code{BRANCH-STUDENTS}) & \code{BR-PC4} \\
+\code{SW-BR2} & \code{G0/1}  & Trunk (802.1Q) & Active: \code{1, 60, 70} (Native: \code{1}) & \code{SW-BR1 G0/2} \\
+\end{dtable}
+
+\needspace{18\baselineskip}
+\begin{lstlisting}[title={\small\bfseries\color{golddark} SW-HQ1 \& SW-BR1 -- show interfaces trunk (Verification)}]
+SW-HQ1#show interfaces trunk
+Port        Mode         Encapsulation  Status        Native vlan
+Gig0/1      on           802.1q         trunking      1
+Gig0/2      on           802.1q         trunking      1
+
+Port        Vlans allowed and active in management domain
+Gig0/1      1,10,20,30,50
+Gig0/2      1,10,20,30,50
+
+SW-BR1#show interfaces trunk
+Port        Mode         Encapsulation  Status        Native vlan
+Gig0/1      on           802.1q         trunking      1
+Gig0/2      on           802.1q         trunking      1
+
+Port        Vlans allowed and active in management domain
+Gig0/1      1,60,70
+Gig0/2      1,60,70
+\end{lstlisting}
+
+% ============================ 6. ROUTER INTERFACES ============================
+\needspace{14\baselineskip}
+\section{Router Interface Table}\label{sec:router}
+\goldrule
+Inter-VLAN routing uses router-on-a-stick on \code{R-HQ1} and \code{R-BR1}. The physical \code{G0/0} interface of each router is an unaddressed trunk parent, and every VLAN has an 802.1Q subinterface that carries its gateway address. The WAN interfaces use the \code{/30} addresses listed in Section~\ref{sec:ip}. On \code{R-HQ2}, \code{G0/0} and \code{G0/1} are the NAT inside interfaces and \code{G0/2}, toward the ISP, is the NAT outside interface. \code{R-ISP} connects the edge router to the external server network.
+
+The table reflects \code{show ip interface brief} on the four routers, in which every listed interface is \code{up/up}.
+
+\begin{dtable}{L{1.5cm}L{1.7cm}L{3.1cm}L{4.0cm}C{1.3cm}L{3.2cm}}
+\rowcolor{obsidian}\hd{Router} & \hd{Intf} & \hd{IP Address / Mask} & \hd{Link / Encapsulation} & \hd{Status} & \hd{Notes} \\
+\code{R-HQ1} & \code{G0/0}    & Unassigned            & Trunk \ra\ \code{SW-HQ1 G0/1}          & \code{up/up} & RoAS parent \\
+\code{R-HQ1} & \code{G0/0.10} & \code{192.168.10.1/24} & \code{dot1Q 10} (\code{ADMIN})         & \code{up/up} & OSPF Area~0 \\
+\code{R-HQ1} & \code{G0/0.20} & \code{192.168.20.1/24} & \code{dot1Q 20} (\code{ENGINEERING})   & \code{up/up} & OSPF Area~0; \code{ENGINEERING-IN} (inbound) \\
+\code{R-HQ1} & \code{G0/0.30} & \code{192.168.30.1/24} & \code{dot1Q 30} (\code{IT})            & \code{up/up} & OSPF Area~0 \\
+\code{R-HQ1} & \code{G0/0.50} & \code{192.168.50.1/24} & \code{dot1Q 50} (\code{SERVERS})       & \code{up/up} & OSPF Area~0 \\
+\code{R-HQ1} & \code{G0/1}    & \code{10.0.0.5/30}     & WAN \ra\ \code{R-HQ2 G0/0}             & \code{up/up} & OSPF Area~0 \\
+\code{R-HQ2} & \code{G0/0}    & \code{10.0.0.6/30}     & WAN \ra\ \code{R-HQ1 G0/1}             & \code{up/up} & OSPF Area~0, \code{nat inside} \\
+\code{R-HQ2} & \code{G0/1}    & \code{10.0.0.1/30}     & WAN \ra\ \code{R-BR1 G0/1}             & \code{up/up} & OSPF Area~0, \code{nat inside} \\
+\code{R-HQ2} & \code{G0/2}    & \code{203.0.113.2/30}  & ISP \ra\ \code{R-ISP G0/0}             & \code{up/up} & \code{nat outside} \\
+\code{R-BR1} & \code{G0/0}    & Unassigned            & Trunk \ra\ \code{SW-BR1 G0/1}          & \code{up/up} & RoAS parent \\
+\code{R-BR1} & \code{G0/0.60} & \code{192.168.60.1/24} & \code{dot1Q 60} (\code{BRANCH-STAFF})  & \code{up/up} & OSPF Area~0 \\
+\code{R-BR1} & \code{G0/0.70} & \code{192.168.70.1/24} & \code{dot1Q 70} (\code{BRANCH-STUDENTS}) & \code{up/up} & OSPF Area~0; \code{BRANCH-STUDENTS-IN} (inbound) \\
+\code{R-BR1} & \code{G0/1}    & \code{10.0.0.2/30}     & WAN \ra\ \code{R-HQ2 G0/1}             & \code{up/up} & OSPF Area~0 \\
+\code{R-ISP} & \code{G0/0}    & \code{203.0.113.1/30}  & Link \ra\ \code{R-HQ2 G0/2}            & \code{up/up} & No OSPF \\
+\code{R-ISP} & \code{G0/1}    & \code{198.51.100.1/24} & LAN \ra\ \code{INTERNET-SERVER}        & \code{up/up} & No OSPF \\
+\end{dtable}
+
+% ============================ 7. ROUTING SUMMARY ============================
+\needspace{14\baselineskip}
+\section{Routing Summary}\label{sec:routing}
+\goldrule
+OSPF process~1 runs in Area~0 on \code{R-HQ1}, \code{R-HQ2}, and \code{R-BR1}. The \code{network} statements cover the department LANs and the internal WAN links, so the routers learn each other's LANs dynamically. No loopback interfaces are configured, so each router takes its OSPF router ID from one of its interface addresses. \code{R-ISP} represents the external provider and does not take part in OSPF.
+
+Because \code{R-ISP} does not run OSPF, \code{R-HQ2} reaches the Internet through a static default route via \code{203.0.113.1}, and \code{default-information originate} advertises that route to the other internal routers. The adjacencies are checked with \code{show ip ospf neighbor}, the learned routes with \code{show ip route}, and the OSPF configuration with \code{show ip protocols}.
+
+\subsection{Inter-VLAN Routing}
+\begin{itemize}
+  \item \textbf{\code{R-HQ1}} routes between HQ VLANs \code{10}, \code{20}, \code{30}, and \code{50} using Router-on-a-Stick (\code{G0/0.10}, \code{.20}, \code{.30}, \code{.50}).
+  \item \textbf{\code{R-BR1}} routes between Branch VLANs \code{60} and \code{70} using Router-on-a-Stick (\code{G0/0.60}, \code{.70}).
+\end{itemize}
+
+\subsection{OSPF Dynamic Routing (Process 1, Area 0)}
+The table lists the networks advertised by each router and the neighbors shown by \code{show ip ospf neighbor}.
+
+\begin{dtable}{L{1.6cm}L{2.5cm}L{4.9cm}L{6.2cm}}
+\rowcolor{obsidian}\hd{Router} & \hd{Router ID} & \hd{Advertised Networks (Area 0)} & \hd{OSPF Neighbors} \\
+\code{R-HQ1} & \code{192.168.50.1} & \code{192.168.10.0/24}, \code{192.168.20.0/24}, \code{192.168.30.0/24}, \code{192.168.50.0/24}, \code{10.0.0.4/30}
+  & \code{203.0.113.2} (\code{R-HQ2}, \code{10.0.0.6}) -- \code{FULL/DR} \\
+\code{R-HQ2} & \code{203.0.113.2} & \code{10.0.0.4/30}, \code{10.0.0.0/30}, \code{default-information originate}
+  & \code{192.168.50.1} (\code{10.0.0.5}) -- \code{FULL/BDR}\newline
+    \code{192.168.70.1} (\code{10.0.0.2}) -- \code{FULL/BDR} \\
+\code{R-BR1} & \code{192.168.70.1} & \code{192.168.60.0/24}, \code{192.168.70.0/24}, \code{10.0.0.0/30}
+  & \code{203.0.113.2} (\code{R-HQ2}, \code{10.0.0.1}) -- \code{FULL/DR} \\
+\end{dtable}
+
+\subsection{Default Route \& Learned Routes}
+\begin{itemize}
+  \item \textbf{\code{R-HQ2}} has the static default route \code{S* 0.0.0.0/0} via \code{203.0.113.1}, configured with \code{ip route 0.0.0.0 0.0.0.0 203.0.113.1}, and advertises it to the other routers with the command \code{default-information originate}.
+  \item \textbf{\code{R-HQ2}} learns the four HQ LANs (\code{192.168.10.0/24}, \code{.20.0/24}, \code{.30.0/24}, \code{.50.0/24}) via \code{10.0.0.5}, and both Branch LANs (\code{192.168.60.0/24}, \code{.70.0/24}) via \code{10.0.0.2}.
+  \item \textbf{\code{R-HQ1}} learns \code{10.0.0.0/30}, \code{192.168.60.0/24}, \code{192.168.70.0/24} (\code{O}), and the default route \code{0.0.0.0/0} (\code{O*E2}) via \code{10.0.0.6}.
+  \item \textbf{\code{R-BR1}} learns \code{10.0.0.4/30}, the four HQ LANs (\code{O}), and the default route \code{0.0.0.0/0} (\code{O*E2}) via \code{10.0.0.1}.
+\end{itemize}
+
+\needspace{20\baselineskip}
+\begin{lstlisting}[title={\small\bfseries\color{golddark} R-HQ2 -- show ip ospf neighbor \& R-BR1 -- show ip route}]
+R-HQ2#show ip ospf neighbor
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+192.168.70.1      1   FULL/BDR        00:00:30    10.0.0.2        GigabitEthernet0/1
+192.168.50.1      1   FULL/BDR        00:00:30    10.0.0.5        GigabitEthernet0/0
+
+R-BR1#show ip route
+Gateway of last resort is 10.0.0.1 to network 0.0.0.0
+
+     10.0.0.0/8 is variably subnetted, 3 subnets, 2 masks
+C       10.0.0.0/30 is directly connected, GigabitEthernet0/1
+L       10.0.0.2/32 is directly connected, GigabitEthernet0/1
+O       10.0.0.4/30 [110/2] via 10.0.0.1, 00:31:51, GigabitEthernet0/1
+O    192.168.10.0/24 [110/3] via 10.0.0.1, 00:31:51, GigabitEthernet0/1
+O    192.168.20.0/24 [110/3] via 10.0.0.1, 00:31:51, GigabitEthernet0/1
+O    192.168.30.0/24 [110/3] via 10.0.0.1, 00:31:51, GigabitEthernet0/1
+O    192.168.50.0/24 [110/3] via 10.0.0.1, 00:31:51, GigabitEthernet0/1
+     192.168.60.0/24 is variably subnetted, 2 subnets, 2 masks
+C       192.168.60.0/24 is directly connected, GigabitEthernet0/0.60
+L       192.168.60.1/32 is directly connected, GigabitEthernet0/0.60
+     192.168.70.0/24 is variably subnetted, 2 subnets, 2 masks
+C       192.168.70.0/24 is directly connected, GigabitEthernet0/0.70
+L       192.168.70.1/32 is directly connected, GigabitEthernet0/0.70
+O*E2 0.0.0.0/0 [110/1] via 10.0.0.1, 00:31:51, GigabitEthernet0/1
+\end{lstlisting}
+
+% ============================ 8. DHCP SUMMARY ============================
+\needspace{14\baselineskip}
+\section{DHCP Summary}\label{sec:dhcp}
+\goldrule
+DHCP is provided by the routers, as the assignment requires: \code{R-HQ1} serves the HQ VLANs 10, 20, and 30, and \code{R-BR1} serves the Branch VLANs 60 and 70. Each pool defines the network, subnet mask, default gateway, and DNS server (\code{192.168.50.10}), and addresses \code{.1}--\code{.20} of every client subnet are excluded, so the first lease is \code{.21}. VLAN~50 (\code{SERVERS}) uses static addressing and has no pool. The leases are checked with \code{show ip dhcp binding} and \code{ipconfig /all}.
+
+\subsection{DHCP Pools}
+\begin{dtable}{L{1.5cm}L{3.0cm}L{2.3cm}L{3.3cm}L{2.3cm}L{2.4cm}}
+\rowcolor{obsidian}\hd{Server} & \hd{Pool Name} & \hd{Network (\texttt{/24})} & \hd{Excluded Range} & \hd{Gateway} & \hd{DNS Server} \\
+\code{R-HQ1} & \code{HQ-ADMIN}        & \code{192.168.10.0} & \code{192.168.10.1} -- \code{192.168.10.20} & \code{192.168.10.1} & \code{192.168.50.10} \\
+\code{R-HQ1} & \code{HQ-ENGINEERING}  & \code{192.168.20.0} & \code{192.168.20.1} -- \code{192.168.20.20} & \code{192.168.20.1} & \code{192.168.50.10} \\
+\code{R-HQ1} & \code{HQ-IT}           & \code{192.168.30.0} & \code{192.168.30.1} -- \code{192.168.30.20} & \code{192.168.30.1} & \code{192.168.50.10} \\
+\code{R-BR1} & \code{BRANCH-STAFF}    & \code{192.168.60.0} & \code{192.168.60.1} -- \code{192.168.60.20} & \code{192.168.60.1} & \code{192.168.50.10} \\
+\code{R-BR1} & \code{BRANCH-STUDENTS} & \code{192.168.70.0} & \code{192.168.70.1} -- \code{192.168.70.20} & \code{192.168.70.1} & \code{192.168.50.10} \\
+\end{dtable}
+
+\subsection{Active DHCP Bindings}
+The leases below are recorded from \code{show ip dhcp binding} on \code{R-HQ1} (7 clients) and \code{R-BR1} (4 clients):
+
+\begin{dtable}{L{1.8cm}L{3.0cm}L{3.6cm}L{2.3cm}L{4.0cm}}
+\rowcolor{obsidian}\hd{Router} & \hd{Leased IPv4} & \hd{Client MAC Address} & \hd{Type} & \hd{Pool} \\
+\code{R-HQ1} & \code{192.168.10.21} & \code{0030.F2D3.620B} & Automatic & \code{HQ-ADMIN} \\
+\code{R-HQ1} & \code{192.168.10.22} & \code{000A.4171.6A7B} & Automatic & \code{HQ-ADMIN} \\
+\code{R-HQ1} & \code{192.168.20.21} & \code{0040.0BE9.4AC2} & Automatic & \code{HQ-ENGINEERING} \\
+\code{R-HQ1} & \code{192.168.20.22} & \code{0004.9A9A.40AB} & Automatic & \code{HQ-ENGINEERING} \\
+\code{R-HQ1} & \code{192.168.30.21} & \code{00E0.A34D.3ECD} & Automatic & \code{HQ-IT} \\
+\code{R-HQ1} & \code{192.168.30.22} & \code{0060.5C84.3135} & Automatic & \code{HQ-IT} \\
+\code{R-HQ1} & \code{192.168.30.23} & \code{0001.6405.0011} & Automatic & \code{HQ-IT} \\
+\code{R-BR1} & \code{192.168.60.21} & \code{0030.F2E6.B788} & Automatic & \code{BRANCH-STAFF} \\
+\code{R-BR1} & \code{192.168.60.22} & \code{0090.0C13.63D1} & Automatic & \code{BRANCH-STAFF} \\
+\code{R-BR1} & \code{192.168.70.21} & \code{00D0.BC41.758E} & Automatic & \code{BRANCH-STUDENTS} \\
+\code{R-BR1} & \code{192.168.70.22} & \code{0001.96D3.1CE1} & Automatic & \code{BRANCH-STUDENTS} \\
+\end{dtable}
+
+\needspace{18\baselineskip}
+\begin{lstlisting}[title={\small\bfseries\color{golddark} Client DHCP Verification -- HQ-PC1 \& BR-PC1 (ipconfig /all)}]
+HQ-PC1> ipconfig /all (FastEthernet0 Connection)
+   Physical Address................: 0030.F2D3.620B
+   IPv4 Address....................: 192.168.10.21
+   Subnet Mask.....................: 255.255.255.0
+   Default Gateway.................: 192.168.10.1
+   DHCP Servers....................: 192.168.10.1
+   DNS Servers.....................: 192.168.50.10
+
+BR-PC1> ipconfig /all (FastEthernet0 Connection)
+   Physical Address................: 0090.0C13.63D1
+   IPv4 Address....................: 192.168.60.22
+   Subnet Mask.....................: 255.255.255.0
+   Default Gateway.................: 192.168.60.1
+   DHCP Servers....................: 192.168.60.1
+   DNS Servers.....................: 192.168.50.10
+\end{lstlisting}
+
+% ============================ 9. DNS SUMMARY ============================
+\needspace{14\baselineskip}
+\section{DNS Summary}\label{sec:dns}
+\goldrule
+The DNS service runs on \code{DNS-WEB} (\code{192.168.50.10}, VLAN~50) and holds the three A-records below, which map the required names to the internal servers. The DHCP pools give this server address to every client, so no PC needs manual DNS settings. Name resolution is tested with \code{nslookup}. HTTP access is tested separately in a browser, because a successful lookup does not prove that the web service responds.
+
+\begin{dtable}{L{5.0cm}C{1.6cm}L{4.4cm}L{4.4cm}}
+\rowcolor{obsidian}\hd{Domain Name} & \hd{Type} & \hd{Resolved IPv4} & \hd{Target Server} \\
+\code{www.cmps301.local} & \code{A} & \code{192.168.50.10} & \code{DNS-WEB} \\
+\code{dns.cmps301.local} & \code{A} & \code{192.168.50.10} & \code{DNS-WEB} \\
+\code{www.admin.local}   & \code{A} & \code{192.168.10.10} & \code{ADMIN-WEB} \\
+\end{dtable}
+
+\subsection*{Client \code{nslookup} Output}
+\needspace{16\baselineskip}
+\begin{lstlisting}[title={\small\bfseries\color{golddark} Client Command Prompt -- nslookup}]
+C:\>nslookup www.cmps301.local
+Server: [192.168.50.10]
+Address: 192.168.50.10
+Name: www.cmps301.local
+Address: 192.168.50.10
+
+C:\>nslookup dns.cmps301.local
+Server: [192.168.50.10]
+Address: 192.168.50.10
+Name: dns.cmps301.local
+Address: 192.168.50.10
+
+C:\>nslookup www.admin.local
+Server: [192.168.50.10]
+Address: 192.168.50.10
+Name: www.admin.local
+Address: 192.168.10.10
+\end{lstlisting}
+
+\shotbox{screenshots/05_dns_verification.png}{Figure 2: \texttt{DNS-WEB} DNS service configuration showing all three required A-records.}
+
+% ============================ 10. HTTP SUMMARY ============================
+\needspace{14\baselineskip}
+\section{HTTP Summary}\label{sec:http}
+\goldrule
+HTTP is enabled on all three servers. The \code{index.html} page of each server carries distinct text, so that the destination is easy to recognise during testing: the internal portal on \code{DNS-WEB}, the Admin portal on \code{ADMIN-WEB}, and \code{CMPS301 External Internet Server} on \code{INTERNET-SERVER}. The internal sites are opened by name, and the external server by its IP address, which has no DNS record.
+
+\begin{dtable}{L{2.6cm}L{2.4cm}L{4.2cm}L{3.4cm}C{2.6cm}}
+\rowcolor{obsidian}\hd{Server} & \hd{IPv4 Address} & \hd{URL(s)} & \hd{Page Content (\code{index.html})} & \hd{Status} \\
+\code{DNS-WEB}         & \code{192.168.50.10} & \code{http://www.cmps301.local} & \code{CMPS301 Engineering Corporation} / \code{Internal Network Web Portal} & \pass \\
+\code{ADMIN-WEB}       & \code{192.168.10.10} & \code{http://www.admin.local}   & \code{ADMIN-WEB Portal} & \pass \\
+\code{INTERNET-SERVER} & \code{198.51.100.10} & \code{http://198.51.100.10}     & \code{CMPS301 External Internet Server} & \pass \\
+\end{dtable}
+
+\shotbox{screenshots/06_http_internal.png}{Figure 3: Internal web portal (\texttt{http://www.cmps301.local}) opened from \texttt{HQ-PC1}.}
+\shotbox{screenshots/07_http_admin.png}{Figure 4: Admin web portal (\texttt{http://www.admin.local}) opened from \texttt{HQ-PC4}.}
+\shotbox{screenshots/08_http_internet.png}{Figure 5: External Internet web server (\texttt{http://198.51.100.10}) opened from \texttt{BR-PC3} through NAT/PAT.}
+
+% ============================ 11. NAT/PAT SUMMARY ============================
+\needspace{14\baselineskip}
+\section{NAT/PAT Summary}\label{sec:nat}
+\goldrule
+PAT (NAT overload) is configured on \code{R-HQ2}, the edge router. The standard ACL \code{PAT-LANS} selects the six internal subnets to be translated, and the overload rule translates them to the address of \code{GigabitEthernet0/2} (\code{203.0.113.2}). Return traffic therefore reaches the internal clients without any private-network routes on \code{R-ISP}. The configuration is checked with \code{show running-config}; after traffic to the external server, \code{show ip nat translations} and \code{show ip nat statistics} show the active translations.
+
+\begin{itemize}
+  \item \textbf{Inside Interfaces:} \code{GigabitEthernet0/0} (\code{10.0.0.6}), \code{GigabitEthernet0/1} (\code{10.0.0.1})
+  \item \textbf{Outside Interface:} \code{GigabitEthernet0/2} (\code{203.0.113.2})
+  \item \textbf{NAT Configuration:}
+\end{itemize}
+
+\needspace{12\baselineskip}
+\begin{lstlisting}[title={\small\bfseries\color{golddark} R-HQ2 -- NAT overload configuration}]
+ip nat inside source list PAT-LANS interface GigabitEthernet0/2 overload
+!
+ip access-list standard PAT-LANS
+ permit 192.168.10.0 0.0.0.255
+ permit 192.168.20.0 0.0.0.255
+ permit 192.168.30.0 0.0.0.255
+ permit 192.168.50.0 0.0.0.255
+ permit 192.168.60.0 0.0.0.255
+ permit 192.168.70.0 0.0.0.255
+\end{lstlisting}
+
+\needspace{14\baselineskip}
+\begin{lstlisting}[title={\small\bfseries\color{golddark} R-HQ2 -- Active NAT/PAT Translations \& Statistics}]
+R-HQ2#show ip nat translations
+Pro  Inside global     Inside local       Outside local      Outside global
+tcp 203.0.113.2:1025   192.168.70.21:1025 198.51.100.10:80   198.51.100.10:80
+tcp 203.0.113.2:1027   192.168.70.21:1027 198.51.100.10:80   198.51.100.10:80
+
+R-HQ2#show ip nat statistics
+Total translations: 2 (0 static, 2 dynamic, 2 extended)
+Outside Interfaces: GigabitEthernet0/2
+Inside Interfaces: GigabitEthernet0/0 , GigabitEthernet0/1
+Hits: 16  Misses: 2
+Expired translations: 0
+Dynamic mappings:
+\end{lstlisting}
+
+% ============================ 12. ACL SUMMARY ============================
+\needspace{14\baselineskip}
+\section{ACL Summary}\label{sec:acl}
+\goldrule
+The security policy is enforced with named extended ACLs on the router subinterfaces that serve the restricted VLANs. An ACL is processed from top to bottom, so the specific \code{deny} and \code{permit} entries come first. The final \code{permit ip any any} entry lets all other traffic through; without it, the implicit \code{deny} at the end of every ACL would block that traffic.
+
+On \code{R-BR1}, \code{BRANCH-STUDENTS-IN} denies IP traffic from the Students VLAN to the Admin subnet, permits HTTP and DNS to \code{192.168.50.10}, and permits all other traffic. On \code{R-HQ1}, \code{ENGINEERING-IN} denies TCP port~80 from Engineering to Admin and permits all other IP traffic, including ICMP. The rules are confirmed with targeted client tests and the match counters of \code{show access-lists}.
+
+\subsection{Security Policy Requirements}
+\begin{dtable}{C{0.9cm}L{4.1cm}L{4.1cm}C{2.1cm}L{3.9cm}}
+\rowcolor{obsidian}\hd{Req} & \hd{Source Subnet} & \hd{Destination} & \hd{Required Action} & \hd{ACL \& Router} \\
+1 & \code{192.168.70.0/24} (Branch Students) & \code{192.168.10.0/24} (Admin)         & \textcolor{failfg}{\bfseries DENY IP}   & \code{BRANCH-STUDENTS-IN} (\code{R-BR1}) \\
+2 & \code{192.168.70.0/24} (Branch Students) & \code{192.168.50.10} (\code{tcp/80})   & \textcolor{passfg}{\bfseries PERMIT}    & \code{BRANCH-STUDENTS-IN} (\code{R-BR1}) \\
+3 & \code{192.168.70.0/24} (Branch Students) & \code{192.168.50.10} (\code{udp/tcp 53}) & \textcolor{passfg}{\bfseries PERMIT}  & \code{BRANCH-STUDENTS-IN} (\code{R-BR1}) \\
+4 & \code{192.168.20.0/24} (Engineering)     & \code{192.168.10.0/24} (Admin)         & \textcolor{passfg}{\bfseries PERMIT IP} & \code{ENGINEERING-IN} (\code{R-HQ1}) \\
+5 & \code{192.168.20.0/24} (Engineering)     & \code{192.168.10.0/24} (\code{tcp/80}) & \textcolor{failfg}{\bfseries DENY HTTP} & \code{ENGINEERING-IN} (\code{R-HQ1}) \\
+\end{dtable}
+
+\subsection{ACL Rules (\code{show access-lists})}
+\textbf{\code{R-HQ1} -- \code{ENGINEERING-IN}}
+
+\needspace{8\baselineskip}
+\begin{lstlisting}[title={\small\bfseries\color{golddark} R-HQ1 -- ENGINEERING-IN (show access-lists)}]
+Extended IP access list ENGINEERING-IN
+    10 deny tcp 192.168.20.0 0.0.0.255 192.168.10.0 0.0.0.255 eq www (24 match(es))
+    20 permit ip any any (29 match(es))
+\end{lstlisting}
+
+\textbf{\code{R-BR1} -- \code{BRANCH-STUDENTS-IN}}
+
+\needspace{10\baselineskip}
+\begin{lstlisting}[title={\small\bfseries\color{golddark} R-BR1 -- BRANCH-STUDENTS-IN (show access-lists)}]
+Extended IP access list BRANCH-STUDENTS-IN
+    10 deny ip 192.168.70.0 0.0.0.255 192.168.10.0 0.0.0.255 (8 match(es))
+    20 permit tcp 192.168.70.0 0.0.0.255 host 192.168.50.10 eq www (10 match(es))
+    30 permit udp 192.168.70.0 0.0.0.255 host 192.168.50.10 eq domain (3 match(es))
+    40 permit tcp 192.168.70.0 0.0.0.255 host 192.168.50.10 eq domain
+    50 permit ip any any (24 match(es))
+\end{lstlisting}
+
+\subsection{ACL Enforcement Verification}
+\shotbox{screenshots/11_acl_engineering.png}{Figure 6: Web browser test from Engineering (\texttt{HQ-PC3}) to \texttt{http://www.admin.local} returning \texttt{Request Timeout} (blocked by \texttt{ENGINEERING-IN}).}
+
+\needspace{18\baselineskip}
+\begin{lstlisting}[title={\small\bfseries\color{golddark} Client ACL Verification -- HQ-PC3 (ICMP PASS) \& BR-PC3 (Admin FAIL, DNS/Server PASS)}]
+HQ-PC3> ping 192.168.10.10
+Reply from 192.168.10.10: bytes=32 time<1ms TTL=127
+Reply from 192.168.10.10: bytes=32 time=1ms TTL=127
+Reply from 192.168.10.10: bytes=32 time=1ms TTL=127
+Reply from 192.168.10.10: bytes=32 time<1ms TTL=127
+Packets: Sent = 4, Received = 4, Lost = 0 (0% loss)
+
+BR-PC3> ping 192.168.10.10
+Reply from 192.168.70.1: Destination host unreachable.
+Reply from 192.168.70.1: Destination host unreachable.
+Reply from 192.168.70.1: Destination host unreachable.
+Reply from 192.168.70.1: Destination host unreachable.
+Packets: Sent = 4, Received = 0, Lost = 4 (100% loss)
+
+BR-PC3> nslookup www.cmps301.local
+Server: [192.168.50.10]
+Address: 192.168.50.10
+Name: www.cmps301.local
+Address: 192.168.50.10
+
+BR-PC3> ping 192.168.50.10
+Reply from 192.168.50.10: bytes=32 time=11ms TTL=125
+Reply from 192.168.50.10: bytes=32 time<1ms TTL=125
+Reply from 192.168.50.10: bytes=32 time=10ms TTL=125
+Reply from 192.168.50.10: bytes=32 time<1ms TTL=125
+Packets: Sent = 4, Received = 4, Lost = 0 (0% loss)
+\end{lstlisting}
+
+% ============================ 13. CONNECTIVITY RESULTS ============================
+\needspace{14\baselineskip}
+\section{Connectivity Results}\label{sec:connectivity}
+\goldrule
+The table lists the 16 connectivity tests required by the assignment. Connectivity between hosts is tested with \code{ping}, web access with a browser, and name resolution with \code{nslookup}, each from a client in the stated VLAN. The Expected column is taken from the assignment: the two restricted cases (Branch Students to Admin, and Engineering to Admin over HTTP) must fail, and all other tests must pass. The Actual column records the result observed in the submitted Packet Tracer file. When the first ping times out, it is repeated, because the first packet is often lost while ARP completes.
+
+\begin{dtable}{C{0.8cm}L{2.9cm}L{4.3cm}L{2.6cm}C{1.9cm}C{1.9cm}}
+\rowcolor{obsidian}\hd{\#} & \hd{Source} & \hd{Destination} & \hd{Method} & \hd{Expected} & \hd{Actual} \\
+1  & \code{ADMIN}           & \code{ENGINEERING}                          & \code{ping}        & \pass & \pass \\
+2  & \code{ADMIN}           & \code{IT}                                   & \code{ping}        & \pass & \pass \\
+3  & \code{ADMIN}           & \code{SERVER} (\code{192.168.50.10})        & \code{ping} / HTTP & \pass & \pass \\
+4  & \code{ENGINEERING}     & \code{ADMIN}                                & \code{ping} (ICMP) & \pass & \pass \\
+5  & \code{ENGINEERING}     & \code{IT}                                   & \code{ping}        & \pass & \pass \\
+6  & \code{ENGINEERING}     & \code{SERVER} (\code{192.168.50.10})        & \code{ping} / HTTP & \pass & \pass \\
+7  & \code{IT}              & \code{ADMIN}                                & \code{ping} / HTTP & \pass & \pass \\
+8  & \code{IT}              & \code{ENGINEERING}                          & \code{ping}        & \pass & \pass \\
+9  & \code{IT}              & \code{SERVER} (\code{192.168.50.10})        & \code{ping} / HTTP & \pass & \pass \\
+10 & \code{BRANCH-STAFF}    & \code{ADMIN}                                & \code{ping}        & \pass & \pass \\
+11 & \code{BRANCH-STAFF}    & \code{SERVER} (\code{192.168.50.10})        & \code{ping} / HTTP & \pass & \pass \\
+12 & \code{BRANCH-STUDENTS} & \code{ADMIN}                                & \code{ping} / HTTP & \fail & \fail \\
+13 & \code{BRANCH-STUDENTS} & \code{SERVER} (\code{192.168.50.10})        & \code{ping} / HTTP & \pass & \pass \\
+14 & \code{BRANCH-STUDENTS} & \code{DNS} (\code{192.168.50.10})           & \code{nslookup}    & \pass & \pass \\
+15 & \code{BRANCH-STUDENTS} & \code{INTERNET-SERVER} (\code{198.51.100.10}) & HTTP Browser     & \pass & \pass \\
+16 & \code{ENGINEERING}     & \code{ADMIN} (HTTP \code{tcp/80})           & HTTP Browser       & \fail & \fail \\
+\end{dtable}
+
+\needspace{12\baselineskip}
+\begin{lstlisting}[title={\small\bfseries\color{golddark} Cross-Site Connectivity Sample -- BR-PC1 (BRANCH-STAFF) to HQ-PC1 (ADMIN)}]
+BR-PC1> ping 192.168.10.21
+Pinging 192.168.10.21 with 32 bytes of data:
+
+Reply from 192.168.10.21: bytes=32 time<1ms TTL=125
+Reply from 192.168.10.21: bytes=32 time<1ms TTL=125
+Reply from 192.168.10.21: bytes=32 time<1ms TTL=125
+Reply from 192.168.10.21: bytes=32 time=1ms TTL=125
+
+Ping statistics for 192.168.10.21:
+    Packets: Sent = 4, Received = 4, Lost = 0 (0% loss)
+\end{lstlisting}
+
+% ============================ 14. TROUBLESHOOTING RESULTS ============================
+\needspace{14\baselineskip}
+\section{Troubleshooting Results}\label{sec:troubleshooting}
+\goldrule
+Faults are diagnosed in layers, so that each check rules out a whole class of problems before the next one. The order is: physical links and interface states (\code{show ip interface brief}); VLAN membership and trunking (\code{show vlan brief}, \code{show interfaces trunk}, \code{show mac address-table}); client addressing and gateway reachability (\code{ipconfig}, \code{ping}); routing (\code{show ip route}, \code{show ip ospf neighbor}); services (\code{nslookup}, the browser, \code{show ip dhcp binding}); and finally ACL and NAT behaviour (\code{show access-lists}, \code{show ip nat translations}). After each fix, the original failing test is repeated.
+
+During the NAT/PAT tests, the internal PCs could not reach the Internet server. The cause was a missing default route on the edge router: the packets arrived at \code{R-HQ2}, but it had no route toward the Internet server network, so it dropped them instead of translating and forwarding them to \code{R-ISP}. The fault is recorded in the table below.
+
+\begin{dtable}{C{0.8cm}L{3.5cm}L{3.1cm}L{4.1cm}L{3.5cm}}
+\rowcolor{obsidian}\hd{\#} & \hd{Symptom} & \hd{Diagnostic Command(s)} & \hd{Root Cause \& Fix} & \hd{Post-Fix Verification} \\
+1 & Internal PCs could not reach the Internet server (\code{198.51.100.10}); their packets were dropped at the edge router. & \code{show ip route} on \code{R-HQ2} (gateway of last resort not set); \code{show ip nat translations}. & \textbf{Root cause:} \code{R-HQ2} had no default route, so it had no path for destinations outside the internal network. \textbf{Fix:} added \code{ip route 0.0.0.0 0.0.0.0 203.0.113.1} and advertised it into OSPF with \code{default-information originate}. & \code{show ip route} shows \code{S* 0.0.0.0/0} via \code{203.0.113.1}; the PCs open the Internet server page; \code{show ip nat translations} lists active entries. \\
+\end{dtable}
+
+\needspace{12\baselineskip}
+\begin{lstlisting}[title={\small\bfseries\color{golddark} Post-Fix Verification -- R-HQ2 Default Route (show ip route)}]
+R-HQ2#show ip route
+Gateway of last resort is 203.0.113.1 to network 0.0.0.0
+...
+     203.0.113.0/24 is variably subnetted, 2 subnets, 2 masks
+C       203.0.113.0/30 is directly connected, GigabitEthernet0/2
+L       203.0.113.2/32 is directly connected, GigabitEthernet0/2
+S*   0.0.0.0/0 [1/0] via 203.0.113.1
+\end{lstlisting}
+The post-fix external browser test and active NAT/PAT translations are shown in Figure~5 and Section~\ref{sec:nat}.
+
+\end{document}
