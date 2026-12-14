@@ -93,11 +93,4 @@ Engineering-Corporation-network/
 4. Explore the network topology and device configurations.
 5. Use simulation mode and network commands to verify connectivity and routing.
 
-## Learning Outcomes
 
-- Understanding enterprise network design and architecture.
-- Applying VLAN segmentation and inter-VLAN routing.
-- Configuring dynamic routing using OSPF.
-- Implementing DHCP, DNS, and NAT/PAT services.
-- Applying ACLs for network security and traffic management.
-- Troubleshooting multi-site network connectivity.
