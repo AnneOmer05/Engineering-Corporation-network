@@ -4,13 +4,13 @@ An enterprise network simulation for **Engineering Corporation**, connecting its
 
 The project demonstrates enterprise networking concepts, including network segmentation, dynamic routing, IP address management, network services, and access control.
 
----
+<img src="assets/topology.svg" alt="Engineering Corporation network topology" width="100%">
 
-## 🚀 Project Overview
+## Project Overview
 
 Designed and configured a multi-site enterprise network consisting of a Headquarters and a Branch, enabling reliable communication between different departments and locations while maintaining network security and efficient resource management.
 
-## ✨ Key Features
+## Key Features
 
 - **VLAN Segmentation:** Divided the network into logical broadcast domains to improve security and manageability.
 - **OSPF Routing:** Configured dynamic routing to enable communication between HQ and Branch networks.
@@ -21,7 +21,7 @@ Designed and configured a multi-site enterprise network consisting of a Headquar
 - **Access Control Lists (ACLs):** Implemented traffic filtering and access restrictions to enhance network security.
 - **Multi-Site Connectivity:** Established communication between Headquarters and Branch networks.
 
-## 🛠️ Technologies & Protocols
+## Technologies & Protocols
 
 | Category            | Technologies               |
 | ------------------- | -------------------------- |
@@ -33,7 +33,7 @@ Designed and configured a multi-site enterprise network consisting of a Headquar
 | Security            | Standard and Extended ACLs |
 | Networking          | TCP/IP, IPv4               |
 
-## 🏗️ Network Architecture
+## Network Architecture
 
 The network consists of two main sites:
 
@@ -57,7 +57,7 @@ The network consists of two main sites:
 - NAT/PAT handles network address translation.
 - ACLs enforce communication policies and restrict unauthorized traffic.
 
-## 🧪 Testing & Verification
+## Testing & Verification
 
 The network configuration is tested through:
 
@@ -69,27 +69,31 @@ The network configuration is tested through:
 - NAT/PAT translation verification.
 - ACL traffic filtering and access restriction tests.
 
-## 📂 Project Files
+An interactive explorer that animates every connectivity test is included in [`docs/index.html`](docs/index.html).
+
+## Project Files
 
 ```text
 Engineering-Corporation-network/
 │
 ├── engineering_corp.pkt
+├── group12_documentation.pdf
 ├── README.md
-└── group12_documentation.pdf
+├── assets/
+│   └── topology.svg
+└── docs/
+    └── index.html
 ```
 
-_The file structure above is illustrative; adjust filenames to match the actual repository._
-
-## ▶️ Getting Started
+## Getting Started
 
 1. Install **Cisco Packet Tracer**.
-2. Clone the repository
+2. Clone the repository.
 3. Open the `.pkt` project file using Cisco Packet Tracer.
 4. Explore the network topology and device configurations.
 5. Use simulation mode and network commands to verify connectivity and routing.
 
-## 🎯 Learning Outcomes
+## Learning Outcomes
 
 - Understanding enterprise network design and architecture.
 - Applying VLAN segmentation and inter-VLAN routing.

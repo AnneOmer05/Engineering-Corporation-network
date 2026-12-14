@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Group 12 network explained</title>
+<meta name="claude:search" content="An interactive study guide for a Cisco Packet Tracer enterprise network with an HQ, a branch and an ISP. Separate tabs cover the topology map, every IP address marked static or dynamic, VLANs, OSPF routing, DHCP, DNS, HTTP, NAT and ACLs. A packet simulator animates each of the 16 connectivity tests hop by hop.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#221f1c);--ink:light-dark(#111,#eeeae4);--mute:light-dark(#5b5752,#a8a29a);--line:light-dark(#cfcac2,#3a3531);--acc:#c8371e;--ok:light-dark(#1f7a3e,#5cc985);--bad:light-dark(#c8371e,#ff7a5c);--sw:light-dark(#6d6a66,#8e8984)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0 0 .4em}h2{font-size:clamp(26px,4vw,38px)}h3{font-size:19px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:.92em}
+table{border-collapse:collapse;width:100%;background:var(--panel)}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:700;font-size:14px;color:var(--mute)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+header{background:#111;color:#eeeae4;padding:22px 0 0}
+header h1{font-size:clamp(30px,5vw,48px);margin:0}
+header p{margin:.3em 0 16px;color:#b9b3ab;max-width:70ch}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin}
+nav button{flex:none;background:transparent;border:0;border-bottom:4px solid transparent;color:#cfc9c0;padding:12px 14px;min-height:44px;font-weight:500}
+nav button[aria-selected=true]{color:#fff;border-color:var(--acc);font-weight:700}
+nav button span{display:inline-block;background:#333;border-radius:20px;padding:0 7px;margin-right:6px;font-size:13px}
+nav button[aria-selected=true] span{background:var(--acc)}
+</style>
+<header>
+  <div class="wrap">
+    <h1>Group 12 · Engineering Corporation network</h1>
+    <p>One topic per tab. Go left to right and finish each one before moving on.</p>
+    <nav role="tablist" id="tabs"></nav>
+  </div>
+</header>
+
+<style>
+main{padding:24px 0 60px}
+section[hidden]{display:none}
+.lead{font-size:18px;max-width:70ch;margin:0 0 18px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin:10px 0;font-size:14px;align-items:center}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+.badge{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font-weight:700;font-size:13px;margin-right:5px}
+.bS{background:var(--ink);color:var(--bg)}.bD{background:transparent;border:2px dashed var(--ink)}
+.mapbox{background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.mapbox svg{display:block;min-width:960px;width:100%;height:auto}
+svg text{fill:var(--ink);font-family:"Schibsted Grotesk",system-ui,sans-serif}
+svg .node{cursor:pointer}
+svg .node:focus{outline:none}svg .node:focus .hl,svg .node.sel .hl{stroke:var(--acc);stroke-width:4}
+svg .node.on .hl{stroke:#e0a400;stroke-width:5}
+svg .lnk{stroke:var(--line);stroke-width:2.5}
+svg .trunk{stroke:var(--ink);stroke-width:4}
+svg .wan{stroke:var(--acc);stroke-width:4}
+svg .ext{stroke:var(--mute);stroke-width:3;stroke-dasharray:6 5}
+svg .lnk.on,svg .trunk.on,svg .wan.on,svg .ext.on{stroke:#e0a400;stroke-width:6}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+#detail h3{margin-top:0}
+.tag{display:inline-block;padding:1px 8px;border-radius:20px;font-size:13px;font-weight:700;color:#fff}
+.pass{color:var(--ok);font-weight:700}.fail{color:var(--bad);font-weight:700}
+</style>
+<main class="wrap">
+
+<section id="map" role="tabpanel">
+  <h2>The whole network on one screen</h2>
+  <p class="lead">22 devices: HQ on the left, Branch in the middle, the fake Internet top right. <b>Click any device</b> to see its addresses.</p>
+  <div class="legend" id="legend"></div>
+  <div class="mapbox scroll" id="map1"></div>
+  <div class="card" id="detail" style="margin-top:14px"><h3>Click a device on the map</h3><p style="margin:0;color:var(--mute)">Its name, job, interfaces and IP addresses will show here.</p></div>
+</section>
+
+<style>
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.filters button,.btn{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 14px;min-height:44px}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.main{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:700}
+.net{display:flex;gap:12px;align-items:center;padding:10px 12px;background:var(--panel);border:1px solid var(--line);border-left:8px solid var(--c);border-radius:8px}
+.net b{display:block;font-size:17px}.net small{color:var(--mute);font-size:14px}
+.big{font-size:42px;font-weight:700;line-height:1}
+</style>
+<section id="ips" role="tabpanel" hidden>
+  <h2>Every network and every IP</h2>
+  <p class="lead"><span class="badge bS">S</span><b>Static</b> = typed in by hand (routers, servers). <span class="badge bD">D</span><b>Dynamic</b> = handed out automatically by DHCP (all 11 PCs).</p>
+  <div class="grid3" style="margin-bottom:22px">
+    <div class="card"><div class="big" id="cS"></div>static addresses</div>
+    <div class="card"><div class="big" id="cD"></div>dynamic (DHCP) addresses</div>
+    <div class="card"><div class="big">11</div>networks (subnets)</div>
+  </div>
+  <h3>Step 1 · The 11 networks</h3>
+  <p>Rule to remember: department network = <b>192.168.&lt;VLAN&gt;.0/24</b>, gateway always <b>.1</b>, servers <b>.10</b>, PCs start at <b>.21</b>.</p>
+  <div class="grid3" id="nets" style="margin-bottom:26px"></div>
+  <h3>Step 2 · Every address</h3>
+  <div class="filters" id="ipf"></div>
+  <div class="scroll"><table class="stack" id="iptable"><thead><tr><th>Device</th><th>Interface</th><th>IP address</th><th>Network</th><th>Gateway</th><th>Type</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section id="vlans" role="tabpanel" hidden>
+  <h2>VLANs: one network per department</h2>
+  <p class="lead">A VLAN splits one switch into several separate networks. PCs plug into <b>access ports</b> (one VLAN). Switch-to-switch and switch-to-router cables are <b>trunks</b> (802.1Q) that carry many VLANs, each frame tagged with its VLAN number. The native VLAN is 1.</p>
+  <div class="grid3" id="vcards" style="margin-bottom:24px"></div>
+  <h3>Which port goes where</h3>
+  <div class="scroll"><table class="stack" id="ports"><thead><tr><th>Switch</th><th>Port</th><th>Mode</th><th>VLAN</th><th>Connected to</th></tr></thead><tbody></tbody></table></div>
+  <div class="card" style="margin-top:16px"><b>Possible question:</b> why does VLAN 50 exist on SW-HQ1 when no server is plugged into it? Because DNS-WEB's traffic passes across the trunk through SW-HQ1 on its way to R-HQ1.</div>
+</section>
+
+<style>
+.flow{display:grid;gap:10px;counter-reset:s}
+.flow div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px 12px 52px;position:relative}
+.flow div::before{counter-increment:s;content:counter(s);position:absolute;left:12px;top:12px;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700}
+pre{background:#111;color:#e9e4dc;padding:14px;border-radius:8px;font-size:14px;line-height:1.45}
+pre .y{color:#ffb84d}pre .r{color:#ff8a70}pre .g{color:#7fd69c}
+</style>
+<section id="routing" role="tabpanel" hidden>
+  <h2>Routing: how networks reach each other</h2>
+  <p class="lead">There are three layers of routing, and each one solves a different problem.</p>
+  <div class="grid2">
+    <div class="card"><h3>1 · Router-on-a-stick</h3><p>Lets VLANs inside one site talk to each other. R-HQ1 and R-BR1 have <b>one cable</b> to the switch (a trunk), split into virtual <b>sub-interfaces</b>, one per VLAN.</p><pre>interface G0/0.20
+ encapsulation dot1Q <span class="y">20</span>
+ ip address <span class="y">192.168.20.1</span> 255.255.255.0</pre></div>
+    <div class="card"><h3>2 · OSPF (process 1, Area 0)</h3><p>Lets the three internal routers <b>learn each other's networks automatically</b>. R-ISP does <b>not</b> run OSPF. There are no loopbacks, so each router ID is an interface IP.</p>
+      <table><tr><th>Router</th><th>Router ID</th><th>Neighbours</th></tr><tr><td>R-HQ1</td><td>192.168.50.1</td><td>R-HQ2 (FULL)</td></tr><tr><td>R-HQ2</td><td>203.0.113.2</td><td>R-HQ1, R-BR1 (FULL)</td></tr><tr><td>R-BR1</td><td>192.168.70.1</td><td>R-HQ2 (FULL)</td></tr></table></div>
+    <div class="card"><h3>3 · Default route</h3><p>For everything else, such as the Internet. R-HQ2 has a <b>static</b> default route to the ISP and shares it through OSPF.</p><pre>ip route <span class="y">0.0.0.0 0.0.0.0 203.0.113.1</span>
+router ospf 1
+ <span class="y">default-information originate</span></pre><p>The other routers see it as <code>O*E2 0.0.0.0/0</code>.</p></div>
+    <div class="card"><h3>Reading R-BR1's routing table</h3><pre><span class="g">C</span>  10.0.0.0/30      connected  G0/1
+<span class="y">O</span>  10.0.0.4/30      via 10.0.0.1
+<span class="y">O</span>  192.168.10.0/24  via 10.0.0.1
+<span class="y">O</span>  192.168.20.0/24  via 10.0.0.1
+<span class="y">O</span>  192.168.30.0/24  via 10.0.0.1
+<span class="y">O</span>  192.168.50.0/24  via 10.0.0.1
+<span class="g">C</span>  192.168.60.0/24  connected  G0/0.60
+<span class="g">C</span>  192.168.70.0/24  connected  G0/0.70
+<span class="r">O*E2</span> 0.0.0.0/0    via 10.0.0.1</pre><p style="margin:0"><b style="color:#1f7a3e">C</b> = directly connected · <b>O</b> = learned by OSPF · <b style="color:var(--acc)">O*E2</b> = default route from OSPF</p></div>
+  </div>
+</section>
+
+<section id="services" role="tabpanel" hidden>
+  <h2>Services: DHCP, DNS, web and NAT</h2>
+  <p class="lead">The order a PC actually uses them in: <b>DHCP</b> gives it an address, <b>DNS</b> turns a name into an IP, <b>HTTP</b> loads the page, and <b>NAT</b> lets it reach the Internet.</p>
+  <div class="flow" id="svcflow"></div>
+</section>
+
+<style>
+.acl{display:grid;gap:6px;margin:10px 0}
+.acl div{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:center;padding:8px 10px;border-radius:6px;background:var(--panel);border:1px solid var(--line)}
+.acl b{font-size:13px;text-align:center;border-radius:4px;padding:3px 0;color:#fff}
+.deny b{background:var(--acc)}.perm b{background:#1f7a3e}
+</style>
+<section id="security" role="tabpanel" hidden>
+  <h2>Security: the two ACLs</h2>
+  <p class="lead">An ACL is a rule list checked <b>top to bottom</b>; the first match wins. Every ACL ends with a hidden <b>deny all</b>, so we finish with <code>permit ip any any</code>. Both are <b>extended, named</b> ACLs, applied <b>inbound</b> on the sub-interface closest to the source, so bad traffic is dropped early.</p>
+  <div class="grid2">
+    <div class="card"><h3>BRANCH-STUDENTS-IN · on R-BR1 G0/0.70</h3>
+      <div class="acl"><div class="deny"><b>DENY</b><span>10 · Students → Admin network (192.168.10.0), all traffic</span></div><div class="perm"><b>ALLOW</b><span>20 · Students → server 192.168.50.10, web (TCP 80)</span></div><div class="perm"><b>ALLOW</b><span>30 · Students → server, DNS (UDP 53)</span></div><div class="perm"><b>ALLOW</b><span>40 · Students → server, DNS (TCP 53)</span></div><div class="perm"><b>ALLOW</b><span>50 · everything else (permit ip any any)</span></div></div>
+      <p style="margin:0">Result: students can't touch Admin at all, but can use the server and the Internet.</p></div>
+    <div class="card"><h3>ENGINEERING-IN · on R-HQ1 G0/0.20</h3>
+      <div class="acl"><div class="deny"><b>DENY</b><span>10 · Engineering → Admin network, web only (TCP 80 / www)</span></div><div class="perm"><b>ALLOW</b><span>20 · everything else (permit ip any any)</span></div></div>
+      <p style="margin:0">Result: Engineering <b>can ping</b> Admin but <b>can't open</b> the Admin website.</p></div>
+  </div>
+  <h3 style="margin-top:26px">See the blocked paths on the map</h3>
+  <p>Pick a path. <b style="color:var(--acc)">Red</b> = how far the packet gets before the ACL drops it, <b style="color:var(--mute)">grey dashes</b> = where it was trying to go, <b style="color:var(--ok)">green</b> = allowed all the way.</p>
+  <div class="filters" id="aclbtns"></div>
+  <div class="mapbox scroll" id="map3"></div>
+  <div class="card" id="aclnote" style="margin-top:12px"></div>
+  <h3 style="margin-top:26px">Who can reach what</h3>
+  <div class="scroll"><table id="matrix"><thead><tr><th>From ↓ / To →</th><th>Admin (ping)</th><th>Admin website</th><th>Server website</th><th>Server DNS</th><th>Internet</th></tr></thead><tbody></tbody></table></div>
+</section>
+<style>
+svg .pd{stroke:var(--acc)!important;stroke-width:7!important}
+svg .pg{stroke:var(--mute)!important;stroke-width:4!important;stroke-dasharray:7 7}
+svg .pa{stroke:var(--ok)!important;stroke-width:7!important}
+#matrix td{text-align:center;font-size:20px;font-weight:700}#matrix td:first-child{text-align:left;font-size:15px}
+</style>
+
+<style>
+.simtop{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 12px}
+.tests{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px;margin:14px 0}
+.tests button{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:8px;align-items:center;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:56px;font-size:14px}
+.tests button.cur{border:2px solid var(--acc)}
+.tests .n{font-weight:700;font-size:17px}.tests .r{font-size:13px;font-weight:700}
+#steps{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+#steps li{padding:9px 12px;border-radius:6px;background:var(--panel);border:1px solid var(--line);opacity:.4}
+#steps li.done{opacity:1}#steps li.now{opacity:1;border:2px solid #e0a400}
+#steps li.blk{opacity:1;border:2px solid var(--acc)}
+#steps li b{display:block;font-size:14px}
+#verdict{font-size:22px;font-weight:700;margin:8px 0}
+.simgrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:900px){.simgrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="tests" role="tabpanel" hidden>
+  <h2>Test simulator: all 16 tests</h2>
+  <p class="lead">Pick a test and watch the packet travel. The step list explains each hop. Two tests are <b>meant to fail</b> (12 and 16); that is the ACLs doing their job.</p>
+  <div class="simtop"><button class="btn main" id="runall">▶ Run all 16</button><button class="btn" id="replay">↻ Replay this test</button><label style="display:flex;gap:6px;align-items:center;min-height:44px"><input type="checkbox" id="slow" style="width:20px;height:20px"> Slow mode</label></div>
+  <div class="simgrid">
+    <div>
+      <div class="mapbox scroll" id="map2"></div>
+      <div class="tests" id="tlist"></div>
+    </div>
+    <div class="card" style="position:sticky;top:10px">
+      <div id="ttitle" style="font-weight:700;font-size:19px">Pick a test</div>
+      <div id="verdict"></div>
+      <ol id="steps"></ol>
+    </div>
+  </div>
+</section>
+
+<section id="fix" role="tabpanel" hidden>
+  <h2>The bug you found and fixed</h2>
+  <div class="grid2">
+    <div class="card"><h3 class="fail">Symptom</h3><p>Internal PCs couldn't open the Internet server (198.51.100.10). Packets reached R-HQ2 and died there.</p>
+      <h3>Diagnosis</h3><p><code>show ip route</code> on R-HQ2 said <b>"Gateway of last resort is not set"</b>. With no route to 198.51.100.0, the router dropped the packets before NAT could translate them.</p>
+      <button class="btn main" id="bugbtn">▶ Watch the bug in the simulator</button></div>
+    <div class="card"><h3 class="pass">Fix</h3><pre>R-HQ2(config)# ip route <span class="y">0.0.0.0 0.0.0.0 203.0.113.1</span>
+R-HQ2(config)# router ospf 1
+R-HQ2(config-router)# <span class="y">default-information originate</span></pre>
+      <h3>Proof it works</h3><pre>S*   0.0.0.0/0 [1/0] via 203.0.113.1
+R-HQ2#show ip nat translations
+tcp 203.0.113.2:1025  192.168.70.21:1025  198.51.100.10:80</pre></div>
+  </div>
+  <h3 style="margin-top:22px">How the team troubleshoots, layer by layer</h3>
+  <div class="flow" id="tshoot"></div>
+</section>
+</main>
+
+<script>
+{
+const V={10:['ADMIN','#c8371e'],20:['ENGINEERING','#0b4f8a'],30:['IT','#2f7d4f'],50:['SERVERS','#9a6a00'],60:['BRANCH-STAFF','#7a3fa0'],70:['BRANCH-STUDENTS','#d0741a']};
+const TABS=[['map','Map'],['ips','IPs & networks'],['vlans','VLANs'],['routing','Routing'],['services','Services'],['security','Security'],['tests','Test simulator'],['fix','Bug fix']];
+const R=(n,x,y,sub,ifs,info)=>({n,t:'router',x,y,sub,ifs,info});
+const W=(n,x,y,info)=>({n,t:'switch',x,y,info});
+const E=(n,t,x,y,v,ip,m,port)=>({n,t,x,y,v,ip,m,port});
+const N={
+ INET:E('INTERNET-SERVER','server',1010,90,0,'198.51.100.10','S','R-ISP G0/1'),
+ RISP:R('R-ISP',770,90,'the ISP',[['G0/0','203.0.113.1/30','link to R-HQ2'],['G0/1','198.51.100.1/24','gateway of INTERNET-SERVER']],'Plays the Internet provider. Not part of OSPF, and knows no private 192.168 networks, which is why NAT is needed.'),
+ RHQ2:R('R-HQ2',490,90,'edge · NAT',[['G0/0','10.0.0.6/30','to R-HQ1 · NAT inside'],['G0/1','10.0.0.1/30','to R-BR1 · NAT inside'],['G0/2','203.0.113.2/30','to R-ISP · NAT outside']],'The edge router between the company and the ISP. Runs OSPF, holds the static default route, and does PAT (NAT overload).'),
+ RHQ1:R('R-HQ1',180,220,'HQ gateway',[['G0/0','no IP','trunk parent to SW-HQ1'],['G0/0.10','192.168.10.1/24','ADMIN gateway'],['G0/0.20','192.168.20.1/24','ENGINEERING gateway + ACL ENGINEERING-IN'],['G0/0.30','192.168.30.1/24','IT gateway'],['G0/0.50','192.168.50.1/24','SERVERS gateway'],['G0/1','10.0.0.5/30','to R-HQ2']],'Router-on-a-stick for the HQ VLANs, DHCP server for VLANs 10/20/30, runs OSPF.'),
+ RBR1:R('R-BR1',795,220,'Branch gateway',[['G0/0','no IP','trunk parent to SW-BR1'],['G0/0.60','192.168.60.1/24','BRANCH-STAFF gateway'],['G0/0.70','192.168.70.1/24','BRANCH-STUDENTS gateway + ACL BRANCH-STUDENTS-IN'],['G0/1','10.0.0.2/30','to R-HQ2']],'Router-on-a-stick for the Branch VLANs, DHCP server for VLANs 60/70, runs OSPF.'),
+ SWHQ1:W('SW-HQ1',180,350,'Layer 2 switch, no IP. Carries VLANs 10, 20, 30, 50; trunks to R-HQ1 (G0/1) and SW-HQ2 (G0/2).'),
+ SWHQ2:W('SW-HQ2',525,350,'Layer 2 switch, no IP. Trunk to SW-HQ1. Hosts HQ-PC5, PC6, PC7 and DNS-WEB.'),
+ SWBR1:W('SW-BR1',795,350,'Layer 2 switch, no IP. VLANs 60, 70; trunks to R-BR1 and SW-BR2.'),
+ SWBR2:W('SW-BR2',1015,350,'Layer 2 switch, no IP. Students VLAN 70 PCs; trunk to SW-BR1.'),
+ PC1:E('HQ-PC1','pc',40,470,10,'192.168.10.22','D','SW-HQ1 Fa0/1'),
+ PC2:E('HQ-PC2','pc',110,540,10,'192.168.10.21','D','SW-HQ1 Fa0/2'),
+ PC3:E('HQ-PC3','pc',180,470,20,'192.168.20.21','D','SW-HQ1 Fa0/3'),
+ PC4:E('HQ-PC4','pc',250,540,30,'192.168.30.23','D','SW-HQ1 Fa0/4'),
+ ADMINWEB:E('ADMIN-WEB','server',320,470,10,'192.168.10.10','S','SW-HQ1 Fa0/5'),
+ PC5:E('HQ-PC5','pc',420,470,20,'192.168.20.22','D','SW-HQ2 Fa0/1'),
+ PC6:E('HQ-PC6','pc',490,540,30,'192.168.30.21','D','SW-HQ2 Fa0/2'),
+ PC7:E('HQ-PC7','pc',560,470,30,'192.168.30.22','D','SW-HQ2 Fa0/3'),
+ DNSWEB:E('DNS-WEB','server',630,540,50,'192.168.50.10','S','SW-HQ2 Fa0/4'),
+ BR1:E('BR-PC1','pc',760,470,60,'192.168.60.22','D','SW-BR1 Fa0/1'),
+ BR2:E('BR-PC2','pc',830,540,60,'192.168.60.21','D','SW-BR1 Fa0/2'),
+ BR3:E('BR-PC3','pc',980,470,70,'192.168.70.21','D','SW-BR2 Fa0/1'),
+ BR4:E('BR-PC4','pc',1050,540,70,'192.168.70.22','D','SW-BR2 Fa0/2')
+};
+const L=[['INET','RISP','ext','198.51.100.0/24'],['RISP','RHQ2','wan','203.0.113.0/30 · .1 ↔ .2'],['RHQ2','RHQ1','wan','10.0.0.4/30 · .6 ↔ .5'],['RHQ2','RBR1','wan','10.0.0.0/30 · .1 ↔ .2'],['RHQ1','SWHQ1','trunk','trunk 10,20,30,50'],['SWHQ1','SWHQ2','trunk','trunk 10,20,30,50'],['RBR1','SWBR1','trunk','trunk 60,70'],['SWBR1','SWBR2','trunk','trunk 60,70']];
+for(const k in N){const d=N[k];if(d.port){const sw={'SW-HQ1':'SWHQ1','SW-HQ2':'SWHQ2','SW-BR1':'SWBR1','SW-BR2':'SWBR2','R-ISP':'RISP'}[d.port.split(' ')[0]];L.push([sw,k,sw==='RISP'?'ext':'lnk',''])}}
+L.splice(L.findIndex(l=>l[1]==='INET'&&l[0]==='RISP'&&l[3]===''),1);
+const col=d=>d.v?V[d.v][1]:(d.t==='server'?'#555':'#555');
+function icon(d){
+ const c=col(d);
+ if(d.t==='router')return`<circle class="hl" r="24" fill="#111" stroke="var(--panel)" stroke-width="3"/><path d="M-12 0h24M0-12v24M8-4l4 4-4 4M-8-4l-4 4 4 4M-4-8l4-4 4 4M-4 8l4 4 4-4" stroke="#fff" stroke-width="2.5" fill="none"/>`;
+ if(d.t==='switch')return`<rect class="hl" x="-34" y="-16" width="68" height="32" rx="5" fill="var(--sw)" stroke="var(--panel)" stroke-width="2"/><path d="M-20-5h36l-5-4M20 5h-36l5 4" stroke="#fff" stroke-width="2.5" fill="none"/>`;
+ if(d.t==='server')return`<rect class="hl" x="-14" y="-20" width="28" height="40" rx="3" fill="${c}" stroke="var(--panel)" stroke-width="2"/><path d="M-8-10h16M-8-2h16M-8 6h16" stroke="#fff" stroke-width="2.5"/>`;
+ return`<rect class="hl" x="-18" y="-15" width="36" height="24" rx="3" fill="${c}" stroke="var(--panel)" stroke-width="2"/><path d="M-8 14h16M0 9v5" stroke="${c}" stroke-width="3"/>`;
+}
+function svgMap(pre){
+ let s=`<svg viewBox="0 0 1100 615" role="img" aria-label="Network topology">`;
+ s+=`<rect x="8" y="150" width="660" height="455" rx="12" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="4 6"/><text x="22" y="176" font-size="15" font-weight="700" fill="var(--mute)">HEADQUARTERS</text>`;
+ s+=`<rect x="700" y="150" width="392" height="455" rx="12" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="4 6"/><text x="1078" y="176" text-anchor="end" font-size="15" font-weight="700">BRANCH</text>`;
+ s+=`<rect x="700" y="20" width="392" height="120" rx="12" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="4 6"/><text x="1078" y="42" text-anchor="end" font-size="15" font-weight="700">INTERNET</text>`;
+ L.forEach((l,i)=>{const a=N[l[0]],b=N[l[1]];s+=`<line id="${pre}l${i}" class="${l[2]}" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"/>`});
+ L.forEach(l=>{if(!l[3])return;const a=N[l[0]],b=N[l[1]];let x=(a.x+b.x)/2,y=(a.y+b.y)/2-8;if(l[2]==='trunk'&&a.x===b.x){x+=10}const anc=(l[2]==='trunk'&&a.x===b.x)?'start':'middle';s+=`<text x="${x}" y="${y}" font-size="13" text-anchor="${anc}" paint-order="stroke" stroke="var(--panel)" stroke-width="4">${l[3]}</text>`});
+ for(const k in N){const d=N[k];
+  s+=`<g class="node" id="${pre}${k}" data-id="${k}" tabindex="0" role="button" aria-label="${d.n}" transform="translate(${d.x},${d.y})">${icon(d)}`;
+  if(d.ip){s+=`<g transform="translate(17,-22)"><circle r="10" fill="${d.m==='S'?'var(--ink)':'var(--panel)'}" stroke="var(--ink)" stroke-width="2" ${d.m==='D'?'stroke-dasharray="3 2"':''}/><text y="4.5" text-anchor="middle" font-size="12" font-weight="700" style="fill:${d.m==='S'?'var(--panel)':'var(--ink)'}">${d.m}</text></g>`}
+  const ny=d.t==='router'?42:d.t==='switch'?34:36;
+  const nx=d.t==='router'?0:0;
+  s+=`<text y="${ny}" x="${nx}" text-anchor="middle" font-size="14" font-weight="700" paint-order="stroke" stroke="var(--panel)" stroke-width="4">${d.n}</text>`;
+  if(d.ip)s+=`<text y="${ny+16}" text-anchor="middle" font-size="13" paint-order="stroke" stroke="var(--panel)" stroke-width="4">${d.ip}</text>`;
+  if(d.sub)s+=`<text y="${ny+16}" text-anchor="middle" font-size="13" fill="var(--mute)" paint-order="stroke" stroke="var(--panel)" stroke-width="4">${d.sub}</text>`;
+  s+=`</g>`}
+ s+=`<circle id="${pre}pkt" r="11" fill="#e0a400" stroke="#111" stroke-width="2" opacity="0"/><g id="${pre}x" opacity="0"><circle r="20" fill="var(--acc)"/><path d="M-9-9l18 18M9-9l-18 18" stroke="#fff" stroke-width="4"/></g>`;
+ return s+'</svg>';
+}
+const $=s=>document.querySelector(s);
+/* tabs */
+$('#tabs').innerHTML=TABS.map((t,i)=>`<button role="tab" data-t="${t[0]}" aria-selected="false"><span>${i+1}</span>${t[1]}</button>`).join('');
+function show(id){if(!TABS.some(t=>t[0]===id))id='map';document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!==id);document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===id));}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(location.hash!=='#'+b.dataset.t)location.hash=b.dataset.t;else show(b.dataset.t);window.scrollTo({top:0})});
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+/* legend + map */
+$('#legend').innerHTML=Object.entries(V).map(([k,v])=>`<span><i style="background:${v[1]}"></i>VLAN ${k} ${v[0]}</span>`).join('')+`<span><span class="badge bS">S</span>static</span><span><span class="badge bD">D</span>DHCP</span><span><i style="background:var(--acc)"></i>WAN link</span><span><i style="background:var(--ink)"></i>trunk</span>`;
+$('#map1').innerHTML=svgMap('a');$('#map2').innerHTML=svgMap('b');
+function detail(k){const d=N[k];document.querySelectorAll('#map1 .node').forEach(n=>n.classList.toggle('sel',n.dataset.id===k));
+ let h=`<h3>${d.n}</h3>`;
+ if(d.t==='router')h+=`<p>${d.info}</p><div class="scroll"><table class="stack"><thead><tr><th>Interface</th><th>IP</th><th>Purpose</th><th>Type</th></tr></thead><tbody>${d.ifs.map(f=>`<tr><td>${f[0]}</td><td><b>${f[1]}</b></td><td>${f[2]}</td><td>${f[1]==='no IP'?'':'<span class="badge bS">S</span>static'}</td></tr>`).join('')}</tbody></table></div>`;
+ else if(d.t==='switch')h+=`<p style="margin:0">${d.info}</p>`;
+ else{const net=d.v?`192.168.${d.v}.0/24`:'198.51.100.0/24',gw=d.v?`192.168.${d.v}.1`:'198.51.100.1';
+  h+=`<div class="grid3"><div><small>IP address</small><div style="font-size:22px;font-weight:700">${d.ip}</div></div><div><small>How it got it</small><div style="font-size:18px"><span class="badge ${d.m==='S'?'bS':'bD'}">${d.m}</span>${d.m==='S'?'Static (typed by hand)':'Dynamic (DHCP from '+gw+')'}</div></div><div><small>VLAN</small><div style="font-size:18px">${d.v?`<span class="tag" style="background:${V[d.v][1]}">${d.v} ${V[d.v][0]}</span>`:'External, no VLAN'}</div></div><div><small>Network · mask</small><div>${net} · 255.255.255.0</div></div><div><small>Gateway</small><div>${gw}</div></div><div><small>DNS server</small><div>${d.v?'192.168.50.10':'none'}</div></div><div><small>Plugged into</small><div>${d.port}</div></div></div>`}
+ $('#detail').innerHTML=h}
+$('#map1').addEventListener('click',e=>{const g=e.target.closest('.node');if(g)detail(g.dataset.id)});
+$('#map1').addEventListener('keydown',e=>{const g=e.target.closest('.node');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();detail(g.dataset.id)}});
+/* IPs */
+const rows=[];
+for(const k of ['RISP','RHQ2','RHQ1','RBR1'])N[k].ifs.forEach(f=>{if(f[1]!=='no IP'){const [ip,p]=f[1].split('/');const o=ip.split('.');const m=p==='30'?((+o[3])&~3):0;rows.push([N[k].n,f[0],ip+'/'+p,`${o[0]}.${o[1]}.${o[2]}.${m}/${p}`,'—','S'])}});
+for(const k in N){const d=N[k];if(d.ip)rows.push([d.n,'NIC',d.ip+'/24',d.v?`192.168.${d.v}.0/24`:'198.51.100.0/24',d.v?`192.168.${d.v}.1`:'198.51.100.1',d.m])}
+$('#cS').textContent=rows.filter(r=>r[5]==='S').length;$('#cD').textContent=rows.filter(r=>r[5]==='D').length;
+let F='all';
+function drawIPs(){$('#iptable tbody').innerHTML=rows.filter(r=>F==='all'||r[5]===F).map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td><b>${r[2]}</b></td><td>${r[3]}</td><td>${r[4]}</td><td><span class="badge ${r[5]==='S'?'bS':'bD'}">${r[5]}</span>${r[5]==='S'?'static':'DHCP'}</td></tr>`).join('');
+ document.querySelectorAll('#ipf button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===F))}
+$('#ipf').innerHTML=[['all','All'],['S','Static only'],['D','Dynamic only']].map(f=>`<button data-f="${f[0]}" aria-pressed="false">${f[1]}</button>`).join('');
+$('#ipf').addEventListener('click',e=>{const b=e.target.closest('button');if(b){F=b.dataset.f;drawIPs()}});drawIPs();
+const NETS=[...Object.entries(V).map(([k,v])=>[`192.168.${k}.0/24`,`VLAN ${k} ${v[0]}`,k==='50'?'all static (.10)':'PCs: DHCP from .21 · .1–.20 reserved',v[1]]),['10.0.0.4/30','HQ WAN: R-HQ1 .5 ↔ R-HQ2 .6','static · only 2 usable IPs','var(--acc)'],['10.0.0.0/30','Branch WAN: R-HQ2 .1 ↔ R-BR1 .2','static · only 2 usable IPs','var(--acc)'],['203.0.113.0/30','ISP link: R-ISP .1 ↔ R-HQ2 .2','static · public, NAT outside','#555'],['198.51.100.0/24','Internet server LAN','static · server .10','#555'],['','','','']].filter(n=>n[0]);
+$('#nets').innerHTML=NETS.map(n=>`<div class="net" style="--c:${n[3]}"><div><b>${n[0]}</b>${n[1]}<br><small>${n[2]}</small></div></div>`).join('');
+/* VLANs */
+const cnt={};for(const k in N)if(N[k].v)cnt[N[k].v]=(cnt[N[k].v]||[]).concat(N[k].n);
+$('#vcards').innerHTML=Object.entries(V).map(([k,v])=>`<div class="card" style="border-top:8px solid ${v[1]}"><div class="big">${k}</div><b>${v[0]}</b><br>${k<60?'HQ':'Branch'} · 192.168.${k}.0/24<br>Gateway: ${k<60?'R-HQ1':'R-BR1'} G0/0.${k}<br><small style="color:var(--mute)">${cnt[k].join(', ')}</small></div>`).join('');
+const P=[];for(const k in N){const d=N[k];if(d.port&&d.v){const [sw,pt]=d.port.split(' ');P.push([sw,pt,'Access',`<span class="tag" style="background:${V[d.v][1]}">${d.v}</span>`,d.n])}}
+P.push(['SW-HQ1','G0/1','Trunk','1,10,20,30,50','R-HQ1 G0/0'],['SW-HQ1','G0/2','Trunk','1,10,20,30,50','SW-HQ2 G0/1'],['SW-BR1','G0/1','Trunk','1,60,70','R-BR1 G0/0'],['SW-BR1','G0/2','Trunk','1,60,70','SW-BR2 G0/1']);
+P.sort((a,b)=>(a[0]+a[1]).localeCompare(b[0]+b[1]));
+$('#ports tbody').innerHTML=P.map(p=>`<tr><td>${p[0]}</td><td>${p[1]}</td><td>${p[2]==='Trunk'?'<b>Trunk</b>':'Access'}</td><td>${p[3]}</td><td>${p[4]}</td></tr>`).join('');
+/* services */
+const SV=[
+['DHCP · the routers hand out addresses','R-HQ1 serves VLANs 10, 20, 30; R-BR1 serves VLANs 60, 70. VLAN 50 has no pool (servers are static). Addresses .1–.20 are excluded, so the first PC gets .21. Every pool gives: network, gateway (.1) and DNS 192.168.50.10.<pre>ip dhcp excluded-address 192.168.10.1 192.168.10.20\nip dhcp pool HQ-ADMIN\n network 192.168.10.0 255.255.255.0\n default-router 192.168.10.1\n dns-server 192.168.50.10</pre>Pools: HQ-ADMIN, HQ-ENGINEERING, HQ-IT, BRANCH-STAFF, BRANCH-STUDENTS. Checked with <code>show ip dhcp binding</code> (7 leases on R-HQ1, 4 on R-BR1) and <code>ipconfig /all</code>.'],
+['DNS · names into IPs','Runs on DNS-WEB (192.168.50.10). Three A-records:<div class="scroll"><table><tr><th>Name</th><th>IP</th><th>Server</th></tr><tr><td>www.cmps301.local</td><td>192.168.50.10</td><td>DNS-WEB</td></tr><tr><td>dns.cmps301.local</td><td>192.168.50.10</td><td>DNS-WEB</td></tr><tr><td>www.admin.local</td><td>192.168.10.10</td><td>ADMIN-WEB</td></tr></table></div>Tested with <code>nslookup</code>.'],
+['HTTP · three web pages','Each page has different text so you can tell which server answered:<br>• http://www.cmps301.local → DNS-WEB, "Internal Network Web Portal"<br>• http://www.admin.local → ADMIN-WEB, "ADMIN-WEB Portal"<br>• http://198.51.100.10 → INTERNET-SERVER, "CMPS301 External Internet Server" (opened by IP because it has no DNS name)'],
+['NAT / PAT · going online','On R-HQ2. Private 192.168 addresses can\'t travel on the Internet, so <b>PAT (overload)</b> swaps the source to one public IP, 203.0.113.2, and tells users apart by port number.<pre>ip nat inside source list PAT-LANS interface G0/2 overload\nInside:  G0/0, G0/1     Outside: G0/2\n\ntcp 203.0.113.2:1025  ←  192.168.70.21:1025  →  198.51.100.10:80</pre>The ACL PAT-LANS lists the 6 internal networks that are allowed to be translated.']];
+$('#svcflow').innerHTML=SV.map(s=>`<div><h3>${s[0]}</h3>${s[1]}</div>`).join('');
+$('#tshoot').innerHTML=[['Physical / interfaces','show ip interface brief'],['VLANs & trunks','show vlan brief · show interfaces trunk · show mac address-table'],['PC addressing','ipconfig · ping the gateway'],['Routing','show ip route · show ip ospf neighbor'],['Services','nslookup · browser · show ip dhcp binding'],['ACL & NAT','show access-lists · show ip nat translations']].map(t=>`<div><b>${t[0]}</b><br><code>${t[1]}</code></div>`).join('');
+/* tests */
+const T=[
+[1,'ADMIN → ENGINEERING','ping','PASS',[['PC1','HQ-PC1 (192.168.10.22) pings HQ-PC3 (192.168.20.21). It\'s a different network, so it sends to its gateway 192.168.10.1.'],['SWHQ1','SW-HQ1 receives on Fa0/1 (VLAN 10) and sends it up the trunk tagged VLAN 10.'],['RHQ1','R-HQ1 receives on G0/0.10 and routes it out G0/0.20. That is inter-VLAN routing.'],['SWHQ1','SW-HQ1 gets the frame tagged VLAN 20 and sends it out Fa0/3.'],['PC3','HQ-PC3 replies, and the reply comes back the same way. PASS.']]],
+[2,'ADMIN → IT','ping','PASS',[['PC1','HQ-PC1 pings HQ-PC4 (192.168.30.23) through gateway 192.168.10.1.'],['SWHQ1','Up the trunk tagged VLAN 10.'],['RHQ1','R-HQ1 routes from G0/0.10 to G0/0.30.'],['SWHQ1','Out Fa0/4 in VLAN 30.'],['PC4','HQ-PC4 replies. PASS.']]],
+[3,'ADMIN → SERVER','ping / HTTP','PASS',[['PC1','HQ-PC1 opens www.cmps301.local. DNS says 192.168.50.10, so it sends to gateway 192.168.10.1.'],['SWHQ1','Up the trunk tagged VLAN 10.'],['RHQ1','R-HQ1 routes from G0/0.10 to G0/0.50 (SERVERS).'],['SWHQ1','SW-HQ1 sends the VLAN 50 frame over the trunk to SW-HQ2. This is why VLAN 50 is on SW-HQ1.'],['SWHQ2','SW-HQ2 sends it out Fa0/4.'],['DNSWEB','DNS-WEB answers the ping and serves the web page. PASS.']]],
+[4,'ENGINEERING → ADMIN','ping (ICMP)','PASS',[['PC3','HQ-PC3 (192.168.20.21) pings ADMIN-WEB (192.168.10.10).'],['SWHQ1','Up the trunk tagged VLAN 20.'],['RHQ1','It enters G0/0.20, where ACL ENGINEERING-IN checks it. Line 10 blocks only TCP port 80. This is ICMP, so line 20 (permit ip any any) lets it through.'],['SWHQ1','Out Fa0/5 in VLAN 10.'],['ADMINWEB','ADMIN-WEB replies. PASS, because ping is allowed.']]],
+[5,'ENGINEERING → IT','ping','PASS',[['PC3','HQ-PC3 pings HQ-PC6 (192.168.30.21).'],['SWHQ1','Up the trunk tagged VLAN 20.'],['RHQ1','ACL line 20 permits it. Routed out G0/0.30.'],['SWHQ1','Across the trunk to SW-HQ2, tagged VLAN 30.'],['SWHQ2','Out Fa0/2.'],['PC6','HQ-PC6 replies. PASS.']]],
+[6,'ENGINEERING → SERVER','ping / HTTP','PASS',[['PC5','HQ-PC5 (192.168.20.22) opens www.cmps301.local (192.168.50.10).'],['SWHQ2','SW-HQ2 sends it across the trunk, tagged VLAN 20.'],['SWHQ1','SW-HQ1 sends it up the trunk to R-HQ1.'],['RHQ1','ACL: the destination isn\'t the Admin network, so line 20 permits it. Routed to G0/0.50.'],['SWHQ1','Back down, tagged VLAN 50, toward SW-HQ2.'],['SWHQ2','Out Fa0/4.'],['DNSWEB','DNS-WEB serves the page. PASS.']]],
+[7,'IT → ADMIN','ping / HTTP','PASS',[['PC4','HQ-PC4 (192.168.30.23) opens www.admin.local (192.168.10.10).'],['SWHQ1','Up the trunk tagged VLAN 30.'],['RHQ1','VLAN 30 has no ACL. Routed to G0/0.10.'],['SWHQ1','Out Fa0/5.'],['ADMINWEB','The ADMIN-WEB portal loads. PASS (only Engineering is blocked from it).']]],
+[8,'IT → ENGINEERING','ping','PASS',[['PC6','HQ-PC6 (192.168.30.21) pings HQ-PC3 (192.168.20.21).'],['SWHQ2','Trunk to SW-HQ1, tagged VLAN 30.'],['SWHQ1','Up the trunk to R-HQ1.'],['RHQ1','Routed from G0/0.30 to G0/0.20. The ACL on .20 is inbound only, so it doesn\'t check this packet.'],['SWHQ1','Out Fa0/3.'],['PC3','HQ-PC3 replies. PASS.']]],
+[9,'IT → SERVER','ping / HTTP','PASS',[['PC7','HQ-PC7 (192.168.30.22) opens www.cmps301.local.'],['SWHQ2','Trunk to SW-HQ1.'],['SWHQ1','Up to R-HQ1.'],['RHQ1','Routed to G0/0.50.'],['SWHQ1','Back down, tagged VLAN 50.'],['SWHQ2','Out Fa0/4.'],['DNSWEB','The page loads. PASS.']]],
+[10,'BRANCH-STAFF → ADMIN','ping','PASS',[['BR1','BR-PC1 (192.168.60.22) pings HQ-PC1 (192.168.10.22) through gateway 192.168.60.1.'],['SWBR1','Up the trunk tagged VLAN 60.'],['RBR1','G0/0.60 has no ACL. R-BR1 learned 192.168.10.0/24 from OSPF (via 10.0.0.1), so it sends it out G0/1.'],['RHQ2','R-HQ2 has an OSPF route via 10.0.0.5. Internal traffic, so no NAT; NAT only happens going out G0/2.'],['RHQ1','R-HQ1 sends it out G0/0.10.'],['SWHQ1','Out Fa0/1.'],['PC1','HQ-PC1 replies (TTL 125 = 3 routers crossed). PASS.']]],
+[11,'BRANCH-STAFF → SERVER','ping / HTTP','PASS',[['BR2','BR-PC2 (192.168.60.21) opens www.cmps301.local.'],['SWBR1','Up the trunk tagged VLAN 60.'],['RBR1','OSPF route to 192.168.50.0/24 via R-HQ2.'],['RHQ2','Forwards to R-HQ1 (10.0.0.5).'],['RHQ1','Out G0/0.50.'],['SWHQ1','Trunk to SW-HQ2.'],['SWHQ2','Out Fa0/4.'],['DNSWEB','The page loads. PASS.']]],
+[12,'BRANCH-STUDENTS → ADMIN','ping / HTTP','FAIL',[['BR3','BR-PC3 (192.168.70.21) pings ADMIN-WEB (192.168.10.10).'],['SWBR2','Trunk to SW-BR1, tagged VLAN 70.'],['SWBR1','Up the trunk to R-BR1.'],['RBR1','It enters G0/0.70. ACL BRANCH-STUDENTS-IN line 10 says deny ip 192.168.70.0 → 192.168.10.0, so it is DROPPED. The PC sees "Destination host unreachable" from 192.168.70.1. Expected FAIL, got FAIL.',1]]],
+[13,'BRANCH-STUDENTS → SERVER','ping / HTTP','PASS',[['BR3','BR-PC3 opens www.cmps301.local (192.168.50.10).'],['SWBR2','Trunk to SW-BR1, tagged VLAN 70.'],['SWBR1','Up the trunk to R-BR1.'],['RBR1','ACL line 10 doesn\'t match (not Admin). Line 20 permits HTTP to 192.168.50.10; a ping matches line 50. Out G0/1.'],['RHQ2','Forwards to R-HQ1.'],['RHQ1','Out G0/0.50.'],['SWHQ1','Trunk to SW-HQ2.'],['SWHQ2','Out Fa0/4.'],['DNSWEB','The page loads. PASS.']]],
+[14,'BRANCH-STUDENTS → DNS','nslookup','PASS',[['BR4','BR-PC4 (192.168.70.22) runs nslookup www.cmps301.local and asks DNS server 192.168.50.10.'],['SWBR2','Trunk to SW-BR1, tagged VLAN 70.'],['SWBR1','Up to R-BR1.'],['RBR1','ACL line 30 permits UDP to 192.168.50.10 on port 53 (domain).'],['RHQ2','Forwards to R-HQ1.'],['RHQ1','Out G0/0.50.'],['SWHQ1','Trunk to SW-HQ2.'],['SWHQ2','Out Fa0/4.'],['DNSWEB','Finds the A-record www.cmps301.local = 192.168.50.10 and answers. PASS.']]],
+[15,'BRANCH-STUDENTS → INTERNET','HTTP browser','PASS',[['BR3','BR-PC3 opens http://198.51.100.10.'],['SWBR2','Trunk to SW-BR1.'],['SWBR1','Up to R-BR1.'],['RBR1','ACL line 50 permits it. There is no specific route, so it uses the default route O*E2 learned from R-HQ2.'],['RHQ2','It leaves through G0/2 (NAT outside). PAT changes the source 192.168.70.21:1025 to 203.0.113.2:1025, then the static default route sends it to 203.0.113.1.'],['RISP','R-ISP knows only public addresses; 198.51.100.0/24 is directly connected.'],['INET','The server sends "CMPS301 External Internet Server" back to 203.0.113.2, and R-HQ2 translates it back to BR-PC3. PASS.']]],
+[16,'ENGINEERING → ADMIN (web)','HTTP browser','FAIL',[['PC3','HQ-PC3 opens http://www.admin.local (192.168.10.10, TCP port 80).'],['SWHQ1','Up the trunk tagged VLAN 20.'],['RHQ1','ACL ENGINEERING-IN line 10 says deny tcp 192.168.20.0 → 192.168.10.0 eq www, so it is DROPPED. The browser shows "Request Timeout". Expected FAIL, got FAIL.',1]]]
+];
+const BUG=[0,'BEFORE THE FIX: STUDENTS → INTERNET','HTTP browser','FAIL',[['BR3','BR-PC3 opens http://198.51.100.10.'],['SWBR2','Trunk to SW-BR1.'],['SWBR1','Up to R-BR1.'],['RBR1','R-BR1 has no route for 198.51.100.0, but R-HQ2 is the next hop toward the edge.'],['RHQ2','THE BUG: R-HQ2 has no default route ("Gateway of last resort is not set"), so the packet is DROPPED before NAT can translate it. Fix: ip route 0.0.0.0 0.0.0.0 203.0.113.1 + default-information originate.',1]]];
+const res={};
+const drawList=()=>{$('#tlist').innerHTML=T.map(t=>{const r=res[t[0]];return`<button data-i="${t[0]}" class="${cur&&cur[0]===t[0]?'cur':''}"><span class="n">${t[0]}</span><span>${t[1]}<br><small style="color:var(--mute)">${t[2]} · expect ${t[3]}</small></span><span class="r ${r?(r==='PASS'?'pass':'fail'):''}">${r?(r==='PASS'?'✓ PASS':'✕ FAIL'):''}</span></button>`}).join('')};
+let cur=null,tok=0;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function edgeOf(a,b){return L.findIndex(l=>(l[0]===a&&l[1]===b)||(l[0]===b&&l[1]===a))}
+async function run(t){
+ const my=++tok;cur=t;drawList();
+ const pk=$('#bpkt'),X=$('#bx');X.setAttribute('opacity',0);
+ document.querySelectorAll('#map2 .on').forEach(e=>e.classList.remove('on'));
+ $('#ttitle').textContent=(t[0]?`Test ${t[0]} · `:'')+t[1];$('#verdict').textContent='';
+ $('#steps').innerHTML=t[4].map(s=>`<li><b>${N[s[0]].n}</b>${s[1]}</li>`).join('');
+ const lis=[...document.querySelectorAll('#steps li')];
+ const sp=$('#slow').checked?1300:600;
+ const p0=N[t[4][0][0]];pk.setAttribute('cx',p0.x);pk.setAttribute('cy',p0.y);pk.setAttribute('opacity',1);
+ for(let i=0;i<t[4].length;i++){
+  if(my!==tok)return;
+  const id=t[4][i][0];
+  if(i>0){const a=N[t[4][i-1][0]],b=N[id];const e=edgeOf(t[4][i-1][0],id);if(e>=0)$('#bl'+e).classList.add('on');
+   if(!rm){const st=performance.now();await new Promise(res=>{const f=now=>{if(my!==tok)return res();const k=Math.min(1,(now-st)/sp);pk.setAttribute('cx',a.x+(b.x-a.x)*k);pk.setAttribute('cy',a.y+(b.y-a.y)*k);k<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)})}
+   else{pk.setAttribute('cx',b.x);pk.setAttribute('cy',b.y)}}
+  if(my!==tok)return;
+  $('#b'+id).classList.add('on');
+  lis.forEach((l,j)=>{l.className=j<i?'done':j===i?(t[4][i][2]?'blk':'now'):''});
+  lis[i].scrollIntoView({block:'nearest'});
+  if(t[4][i][2]){X.setAttribute('transform',`translate(${N[id].x},${N[id].y-34})`);X.setAttribute('opacity',1);pk.setAttribute('opacity',0)}
+  await sleep(sp*.9);
+ }
+ if(my!==tok)return;
+ lis.forEach(l=>{if(l.className!=='blk')l.className='done'});
+ const blocked=t[4].some(s=>s[2]),got=blocked?'FAIL':'PASS';
+ $('#verdict').innerHTML=`Expected <span class="${t[3]==='PASS'?'pass':'fail'}">${t[3]}</span> · got <span class="${got==='PASS'?'pass':'fail'}">${got}</span> ${t[0]?(got===t[3]?'✓ correct':'✕ wrong'):'(the bug)'}`;
+ if(t[0]){res[t[0]]=got;drawList()}
+ return my;
+}
+drawList();
+$('#tlist').addEventListener('click',e=>{const b=e.target.closest('button');if(b)run(T.find(t=>t[0]==+b.dataset.i))});
+$('#replay').addEventListener('click',()=>run(cur||T[0]));
+$('#runall').addEventListener('click',async()=>{const start=tok+1;for(const t of T){const r=await run(t);if(r!==start+T.indexOf(t))return;await sleep(500)}});
+$('#bugbtn').addEventListener('click',()=>{location.hash='tests';show('tests');setTimeout(()=>run(BUG),200)});
+/* ACL paths */
+$('#map3').innerHTML=svgMap('c');
+const AS=[
+ ['Students → Admin','deny','BRANCH-STUDENTS-IN line 10 · R-BR1 G0/0.70',['BR3','SWBR2','SWBR1','RBR1','RHQ2','RHQ1','SWHQ1','ADMINWEB'],3,'Any packet from 192.168.70.x to 192.168.10.x is dropped at R-BR1 as soon as it enters from the Students VLAN. That includes ping, web and everything else, to ADMIN-WEB, HQ-PC1 and HQ-PC2. The PC sees "Destination host unreachable".'],
+ ['Engineering → Admin website','deny','ENGINEERING-IN line 10 · R-HQ1 G0/0.20',['PC3','SWHQ1','RHQ1','SWHQ1','ADMINWEB'],2,'Only TCP port 80 (web) from 192.168.20.x to 192.168.10.x is dropped at R-HQ1. The browser shows "Request Timeout".'],
+ ['Engineering → Admin ping','allow','ENGINEERING-IN line 20 · permit ip any any',['PC3','SWHQ1','RHQ1','SWHQ1','ADMINWEB'],-1,'Ping is ICMP, not TCP 80, so line 10 doesn\'t match and line 20 lets it through. Same source, same destination as the blocked one; only the service is different.'],
+ ['Students → Server','allow','BRANCH-STUDENTS-IN lines 20–40',['BR3','SWBR2','SWBR1','RBR1','RHQ2','RHQ1','SWHQ1','SWHQ2','DNSWEB'],-1,'Web (line 20) and DNS (lines 30–40) to 192.168.50.10 are permitted, so students can still use www.cmps301.local.'],
+ ['Students → Internet','allow','BRANCH-STUDENTS-IN line 50 · permit ip any any',['BR3','SWBR2','SWBR1','RBR1','RHQ2','RISP','INET'],-1,'The Internet isn\'t the Admin network, so line 50 permits it. R-HQ2 then does NAT.']];
+function acl(i){const a=AS[i];
+ document.querySelectorAll('#map3 .pd,#map3 .pg,#map3 .pa').forEach(e=>e.classList.remove('pd','pg','pa'));
+ document.querySelectorAll('#map3 .node.on').forEach(e=>e.classList.remove('on'));
+ const red=new Set();
+ for(let j=1;j<a[3].length;j++){const e=edgeOf(a[3][j-1],a[3][j]);if(e<0)continue;const el=$('#cl'+e);
+  if(a[4]<0)el.classList.add('pa');else if(j<=a[4]){el.classList.add('pd');red.add(e)}else if(!red.has(e))el.classList.add('pg')}
+ $('#c'+a[3][0]).classList.add('on');$('#c'+a[3][a[3].length-1]).classList.add('on');
+ const X=$('#cx');if(a[4]>=0){const n=N[a[3][a[4]]];X.setAttribute('transform',`translate(${n.x},${n.y-34})`);X.setAttribute('opacity',1)}else X.setAttribute('opacity',0);
+ $('#aclnote').innerHTML=`<h3 class="${a[1]==='deny'?'fail':'pass'}" style="margin-top:0">${a[1]==='deny'?'✕ BLOCKED':'✓ ALLOWED'} · ${a[0]}</h3><p style="margin:0 0 6px"><b>Rule:</b> ${a[2]}</p><p style="margin:0">${a[5]}</p>`;
+ document.querySelectorAll('#aclbtns button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i))}
+$('#aclbtns').innerHTML=AS.map((a,i)=>`<button data-i="${i}" aria-pressed="false">${a[1]==='deny'?'✕':'✓'} ${a[0]}</button>`).join('');
+$('#aclbtns').addEventListener('click',e=>{const b=e.target.closest('button');if(b)acl(+b.dataset.i)});
+acl(0);
+const Y='<span class="pass">✓</span>',X='<span class="fail">✕</span>';
+$('#matrix tbody').innerHTML=[['ADMIN (10)',Y,Y,Y,Y,Y],['ENGINEERING (20)',Y,X,Y,Y,Y],['IT (30)',Y,Y,Y,Y,Y],['BRANCH-STAFF (60)',Y,Y,Y,Y,Y],['BRANCH-STUDENTS (70)',X,X,Y,Y,Y]].map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+show(location.hash.slice(1));
+}
+</script>
+</body>
+</html>
