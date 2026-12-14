@@ -84,12 +84,7 @@ _The file structure above is illustrative; adjust filenames to match the actual 
 ## ▶️ Getting Started
 
 1. Install **Cisco Packet Tracer**.
-2. Clone the repository:
-
-   ```bash
-   git clone https://github.com/alaatarek319/Engineering-Corporation-network.git
-   ```
-
+2. Clone the repository
 3. Open the `.pkt` project file using Cisco Packet Tracer.
 4. Explore the network topology and device configurations.
 5. Use simulation mode and network commands to verify connectivity and routing.
