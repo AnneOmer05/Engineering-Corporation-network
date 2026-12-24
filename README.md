@@ -1,10 +1,18 @@
-# Engineering Corporation – Enterprise Network
+<h1 align="center">Engineering Corporation<br>Enterprise Network</h1>
 
-An enterprise network simulation for **Engineering Corporation**, connecting its Headquarters (HQ) and Branch through a structured and secure network infrastructure using **Cisco Packet Tracer**.
+<p align="center">
+  An enterprise network simulation for <b>Engineering Corporation</b>, connecting its Headquarters (HQ) and Branch<br>
+  through a structured and secure network infrastructure using <b>Cisco Packet Tracer</b>.
+</p>
 
-The project demonstrates enterprise networking concepts, including network segmentation, dynamic routing, IP address management, network services, and access control.
+<p align="center">
+  The project demonstrates enterprise networking concepts, including network segmentation,<br>
+  dynamic routing, IP address management, network services, and access control.
+</p>
 
-<img src="assets/topology.svg" alt="Engineering Corporation network topology" width="100%">
+<p align="center">
+  <img src="assets/topology.svg" alt="Engineering Corporation network topology" width="100%">
+</p>
 
 ## Project Overview
 
@@ -37,21 +45,21 @@ Designed and configured a multi-site enterprise network consisting of a Headquar
 
 The network consists of two main sites:
 
-### 1. Headquarters (HQ)
+### Headquarters (HQ)
 
 - Structured departmental network segmentation using VLANs.
 - Inter-VLAN communication through routing.
 - Centralized network services and connectivity.
 - Controlled access between network segments.
 
-### 2. Branch Office
+### Branch Office
 
 - Separate network infrastructure for branch users.
 - VLAN-based network segmentation.
 - Dynamic routing connectivity with Headquarters.
 - Access to shared network resources.
 
-### 3. Inter-Site Communication
+### Inter-Site Communication
 
 - OSPF dynamically exchanges routing information between the two sites.
 - NAT/PAT handles network address translation.
@@ -93,4 +101,27 @@ Engineering-Corporation-network/
 4. Explore the network topology and device configurations.
 5. Use simulation mode and network commands to verify connectivity and routing.
 
+## The Network Team 🌐
 
+The four people who kept every packet on the right route.
+
+<table align="center">
+  <tr>
+    <td align="center"><a href="https://github.com/Ali-Tharwat8"><img src="https://github.com/Ali-Tharwat8.png?size=240" width="180" alt="Ali Tharwat"></a></td>
+    <td align="center"><a href="https://github.com/AhmedEssam005"><img src="https://github.com/AhmedEssam005.png?size=240" width="180" alt="Ahmed Essam"></a></td>
+    <td align="center"><a href="https://github.com/alaatarek319"><img src="https://github.com/alaatarek319.png?size=240" width="180" alt="Alaa Tarek"></a></td>
+    <td align="center"><a href="https://github.com/AnneOmer05"><img src="https://github.com/AnneOmer05.png?size=240" width="180" alt="Anne Omer"></a></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Ali Tharwat</b></td>
+    <td align="center"><b>Ahmed Essam</b></td>
+    <td align="center"><b>Alaa Tarek</b></td>
+    <td align="center"><b>Anne Omer</b></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="https://github.com/Ali-Tharwat8">@Ali-Tharwat8</a></td>
+    <td align="center"><a href="https://github.com/AhmedEssam005">@AhmedEssam005</a></td>
+    <td align="center"><a href="https://github.com/alaatarek319">@alaatarek319</a></td>
+    <td align="center"><a href="https://github.com/AnneOmer05">@AnneOmer05</a></td>
+  </tr>
+</table>
